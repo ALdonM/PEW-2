@@ -179,6 +179,10 @@ ck, stf, hist = f"ck_{TAG}.npz", f"{TAG}_state.json", f"{TAG}_history.jsonl"
 if os.path.exists(ck):
     z = np.load(ck); phi, v, t = jnp.array(z['phi']), jnp.array(z['v']), float(z['t'])
     print("reprise à t =", t, flush=True)
+    if env('SPREF', 0.0) > 0:   # part228 : PHIREF (cible de l'eponge) doit rester le champ de DEPART, pas le champ du checkpoint ; meme traitement que ci-dessous (INIT=file, NB=N, ALIGN=0 requis)
+        assert INIT == 'file' and NB == N and env('ALIGN', 0.0) == 0, "reprise SPREF : seul INIT=file, NB=N, ALIGN=0 est gere"
+        PHIREF = jnp.array(((np.load(INIT_FILE).astype(np.float64) * KW0) if KW0 > 0 else np.load(INIT_FILE).astype(np.float64)).astype(np.float32))
+        print("PHIREF recharge depuis", INIT_FILE, flush=True)
 else:
     phi = random_field(N, h, xi0, env('RMS', 1.0), seed).astype(np.float64)
     if env('NORM', 0): phi = phi / np.sqrt((phi**2).sum(0))   # part186c : amplitude du vide partout, seule la direction n est aléatoire (départ à la Kibble)
