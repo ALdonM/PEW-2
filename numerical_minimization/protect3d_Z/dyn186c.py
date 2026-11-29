@@ -248,7 +248,7 @@ else:
         print('paquet', WAVE, 'k', WK, 'omega', om, 'vg', vg, 'eps', WEPS, flush=True)
     phi = jnp.array(phi.astype(np.float32)); v = jnp.array(v0.astype(np.float32)); t = t0
     PHIREF = phi   # part224 : champ de depart, cible de l'eponge si SPREF=1
-    json.dump(dict(N=N, h=h, mu=mu, e0=e0, xi0=xi0, seed=seed, MODE=MODE, G0=G0, t0=t0, dt=dt, INIT=INIT, T_END=T_END, TSTART=TSTART, TQ=TQ, THOLD=THOLD, TON=TON, KC=KC, G0R=G0R, BARRIER=BARRIER, EPSB=EPSB, CSTAR=CSTAR, KNOT_SIGN=KNOT_SIGN, EINJ=EINJ, INIT_FILE=INIT_FILE, NB=NB, GRADA=GRADA, KF=KF, KT=KT, SPR0=SPR0, SPRB=SPRB, SPSIG=SPSIG, NU=NU, V0ROT=V0ROT, ALIGN=env('ALIGN', 0.0), SPREF=env('SPREF', 0.0), KTA=KTA), open(f"{TAG}_params.json", "w"))
+    json.dump(dict(N=N, h=h, mu=mu, e0=e0, xi0=xi0, seed=seed, MODE=MODE, G0=G0, t0=t0, dt=dt, INIT=INIT, T_END=T_END, TSTART=TSTART, TQ=TQ, THOLD=THOLD, TON=TON, KC=KC, G0R=G0R, BARRIER=BARRIER, EPSB=EPSB, CSTAR=CSTAR, KNOT_SIGN=KNOT_SIGN, EINJ=EINJ, INIT_FILE=INIT_FILE, NB=NB, GRADA=GRADA, KF=KF, KT=KT, SPR0=SPR0, SPRB=SPRB, SPSIG=SPSIG, NU=NU, V0ROT=V0ROT, ALIGN=env('ALIGN', 0.0), SPREF=env('SPREF', 0.0), KTA=KTA, NITER=NITER, T1OLD=env('T1OLD', 0), MEASP=env('MEASP', 0.0), RF=env('RF', 12.0)), open(f"{TAG}_params.json", "w"))
 
 PROJ = list(np.load(f"{TAG}_proj.npy")) if os.path.exists(f"{TAG}_proj.npy") else []   # part181 : projection de la densité d'énergie sur le plan xy à chaque mesure (float16)
 def measure(phi, v, t):
@@ -294,6 +294,10 @@ def measure(phi, v, t):
         _ed = (RTn**2 * (gd + pd_ - pvac) + np.array(f, dtype=np.float64)) * h**3 * _loc; _se = float(_ed.sum()) + 1e-30
         extra['xe'], extra['ye'], extra['ze'], extra['E_loc'] = float((_ed * _xx).sum() / _se), float((_ed * _yy).sum() / _se), float((_ed * _zz).sum() / _se), _se
         extra['Hcons'] = float(hcons(phi, v, a, rv))
+        # part232 : tenseur d'inertie (moments d'ordre 2, normalises) de la densite d'energie locale _ed autour de son centre (xe,ye,ze), dans r<RF : [xx,yy,zz,xy,xz,yz]
+        _dX, _dY, _dZ = _xx - extra['xe'], _yy - extra['ye'], _zz - extra['ze']
+        extra['Iner'] = [float((_ed * _dX * _dX).sum() / _se), float((_ed * _dY * _dY).sum() / _se), float((_ed * _dZ * _dZ).sum() / _se),
+                         float((_ed * _dX * _dY).sum() / _se), float((_ed * _dX * _dZ).sum() / _se), float((_ed * _dY * _dZ).sum() / _se)]
     return dict(**extra, Fx_kin=Fkin, Px_tot=Pxt, Px_loc=Pxl, Fx_tot=Fxt, Fx_loc=Fxl, P0=P0, Pk=Pk, spec=spec, rho_mean=round(float(r.mean()) / rv, 4), rv=round(rv, 4), tau=round(tau_of(t), 2), t=round(t, 3), a=round(a, 4), Ek=round(float(jnp.sum(v**2)) * h**3, 2), Ekm=round(float(kin_total(phi, v)) * h**3, 2),
                 E2=round(E[0] / a**2, 2), E4=round(E[1] / a**4, 2), EV=round(E[2], 2),
                 Q=round(float(q.sum()), 3), Qabs=round(float(np.abs(q).sum()), 3),
