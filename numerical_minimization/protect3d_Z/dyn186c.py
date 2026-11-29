@@ -40,6 +40,7 @@ GRADA = env('GRADA', 0.0)   # part217 : amplitude de fond a(x)=1+GRADA*x, champ 
 RT = jnp.asarray(1.0 + (GRAD if GRAD != 0.0 else GRADA) * _xg[:, None, None], dtype=jnp.float32)   # (N,1,1) : axe x = axe 1 de phi
 SPR0, SPRB, SPSIG = env('SPR0', 0.0), env('SPRB', 0.0), env('SPSIG', 0.3)   # part193 : éponge sphérique (rayon d'entrée SPR0, rayon de la boîte sphérique SPRB, taux max SPSIG) : amortit la vitesse et ramène phi vers le vide (kw,0,0,0)
 KT = env('KT', 1.0)
+NITER = int(env('NITER', 1))   # part231 : iterations du point fixe sur la vitesse dans kdk (1 = ancien schema, ordre 1 si KF != 0)
 KTA = env('KTA', 0.0)   # part225 : poids cinetique local w(x)=a(x)^(-2*KTA) (horloge locale) ; 0 = absent, +1 : cinetique/a^2, -1 : cinetique*a^2
 _ktf = os.environ.get('KTMAP', '')
 if _ktf: KT = jnp.asarray(np.load(_ktf).astype(np.float32))   # part198 : KT(x) fixe, tabule (vitesse des ondes ralentie davantage dans le noeud)   # part195 : poids du terme cinétique ½·KT·|∂ₜφ|² (vitesse des ondes c² ∝ 1/KT)
@@ -133,6 +134,8 @@ def _qvecs(phi):
     return out
 def _MGv(phi, v): return (KF * cF / 2) * sum(q * jnp.sum(q * v, axis=0) for q in _qvecs(phi))
 def _KFs(phi, v): return 0.25 * KF * cF * sum(jnp.sum(jnp.sum(q * v, axis=0)**2) for q in _qvecs(phi))
+def _KFsw(phi, v):   # part231 : meme somme que _KFs mais ponderee par w(x)=RT^(-2 KTA) : grad_phi(y) de sum_x w(x) (q.v)^2 (q depend de phi aux voisins), a diviser ensuite par w(y)
+    return 0.25 * KF * cF * sum(jnp.sum(RT**(-2.0 * KTA) * jnp.sum(q * v, axis=0)**2) for q in _qvecs(phi))
 def _Mmat(phi):
     qs = _qvecs(phi); M = (KF * cF / 2) * sum(q[:, None] * q[None, :] for q in qs)
     return M + (KT * jnp.eye(4, dtype=M.dtype)[:, :, None, None, None])
@@ -140,11 +143,15 @@ def acc_full(phi, v, a_new, kw):
     g = gEw(phi, a_new**-2, a_new**-4, kw) / h**3
     if KTA != 0.0: g = g * RT**(2 * KTA)
     if KF == 0.0: return -0.5 * g / KT
-    t1 = jax.grad(_KFs, 0)(phi, v)
+    t1 = jax.grad(_KFs, 0)(phi, v) if (KTA == 0.0 or env('T1OLD', 0)) else jax.grad(_KFsw, 0)(phi, v) * RT**(2.0 * KTA)   # part231 : correctif t1 (audit 29/11) ; T1OLD=1 retrouve l'ancien code (faux pour KF!=0 et KTA!=0)
     t2 = jax.jvp(lambda p: _MGv(p, v), (phi,), (v,))[1]
     rhs = t1 - t2 - 0.5 * g
     M = jnp.moveaxis(_Mmat(phi), (0, 1), (-2, -1)); r = jnp.moveaxis(rhs, 0, -1)[..., None]
     return jnp.moveaxis(jnp.linalg.solve(M, r)[..., 0], -1, 0)
+def hcons(phi, v, a, kw):   # part231 : hamiltonien conserve h^3 sum w(x) vMv + E_w (E2,EV ponderes a^2, E4, masse Z2), w=RT^(-2 KTA) ; hors eponge/bain ; E_w avec les poids a^-2, a^-4 du mode
+    w = RT**(-2.0 * KTA) if KTA != 0.0 else 1.0
+    kin = jnp.sum(w * KT * v**2) + (2.0 * _KFsw(phi, v) if KF != 0.0 else 0.0)
+    return kin * h**3 + Ew(phi, a**-2, a**-4, kw)
 def kin_total(phi, v):   # vT M v (convention |phidot|^2 - E)
     return jnp.sum(KT * v**2) + 2 * _KFs(phi, v) if KF != 0.0 else jnp.sum(KT * v**2)
 
@@ -154,7 +161,9 @@ def kdk(phi, v, acc, a_new, damp, dt, kw, T, key, dampb):
     k1, k2 = jax.random.split(key)
     v = kick(v, damp, T, k1, dampb) + 0.5 * dt * acc
     phi = phi + dt * v
+    vh = v   # part231 : vitesse de demi-pas ; NITER>1 : point fixe v_new = vh + dt/2 acc(phi, v_new) (restaure l'ordre 2 quand KF != 0)
     acc = acc_full(phi, v, a_new, kw)
+    for _ in range(NITER - 1): acc = acc_full(phi, vh + 0.5 * dt * acc, a_new, kw)
     v = kick(v + 0.5 * dt * acc, damp, T, k2, dampb)
     return phi, v, acc
 
@@ -263,7 +272,7 @@ def measure(phi, v, t):
     cc = coss(phi); cmin = jnp.min(cc)
     zm = zz.reshape(4, -1).mean(1); zm = zm / (np.linalg.norm(zm) + 1e-30)
     core = int((np.einsum('a...,a->...', zz, zm) < 0).sum())
-    Pxt = Pxl = Fxt = Fxl = Fkin = 0.0
+    Pxt = Pxl = Fxt = Fxl = Fkin = 0.0; extra = {}
     if GRADA != 0.0 or env('MEASP', 0.0) > 0:   # part225 : impulsion de Noether Px = -h^3 sum(pi . d_x phi), pi = 2(KT v + MGv) ; force explicite du gradient = -dE/dx|_phi + w'(x) vMv
         pvac = mu**2 * (1.0 / (1.0 + d2) - 1.0)
         pi_ = 2.0 * (KT * v + _MGv(phi, v)) * (RT**(-2.0 * KTA) if KTA != 0.0 else 1.0); dxp = (jnp.roll(phi, -1, axis=1) - jnp.roll(phi, 1, axis=1)) / (2 * h)
@@ -276,7 +285,16 @@ def measure(phi, v, t):
             Fk_ = (-2.0 * KTA * GRADA * RTn**(-2.0 * KTA - 1.0)) * kd * h**3; Fkin = float(Fk_.sum()); Fd = Fd + Fk_
         _X, _Y, _Z = np.meshgrid(np.array(_xg) - x4, np.array(_xg) - y4, np.array(_xg) - z4, indexing='ij'); _loc = (_X**2 + _Y**2 + _Z**2) < env('RF', 12.0)**2
         Pxt, Pxl, Fxt, Fxl = float(Pd.sum()), float(Pd[_loc].sum()), float(Fd.sum()), float(Fd[_loc].sum())
-    return dict(Fx_kin=Fkin, Px_tot=Pxt, Px_loc=Pxl, Fx_tot=Fxt, Fx_loc=Fxl, P0=P0, Pk=Pk, spec=spec, rho_mean=round(float(r.mean()) / rv, 4), rv=round(rv, 4), tau=round(tau_of(t), 2), t=round(t, 3), a=round(a, 4), Ek=round(float(jnp.sum(v**2)) * h**3, 2), Ekm=round(float(kin_total(phi, v)) * h**3, 2),
+        # part231 : impulsion de Noether selon y et z (total et local r<RF), centre de la densite d'energie locale (E2,EV ponderes RT^2 + E4, vide retire) dans r<RF autour de x4, et hamiltonien conserve
+        for _nm, _ax in (('y', 2), ('z', 3)):
+            _dp = (jnp.roll(phi, -1, axis=_ax) - jnp.roll(phi, 1, axis=_ax)) / (2 * h)
+            _P = -np.array(jnp.sum(pi_ * _dp, axis=0), dtype=np.float64) * h**3
+            extra['P' + _nm + '_tot'], extra['P' + _nm + '_loc'] = float(_P.sum()), float(_P[_loc].sum())
+        _xx = np.array(_xg)[:, None, None]; _yy = np.array(_xg)[None, :, None]; _zz = np.array(_xg)[None, None, :]
+        _ed = (RTn**2 * (gd + pd_ - pvac) + np.array(f, dtype=np.float64)) * h**3 * _loc; _se = float(_ed.sum()) + 1e-30
+        extra['xe'], extra['ye'], extra['ze'], extra['E_loc'] = float((_ed * _xx).sum() / _se), float((_ed * _yy).sum() / _se), float((_ed * _zz).sum() / _se), _se
+        extra['Hcons'] = float(hcons(phi, v, a, rv))
+    return dict(**extra, Fx_kin=Fkin, Px_tot=Pxt, Px_loc=Pxl, Fx_tot=Fxt, Fx_loc=Fxl, P0=P0, Pk=Pk, spec=spec, rho_mean=round(float(r.mean()) / rv, 4), rv=round(rv, 4), tau=round(tau_of(t), 2), t=round(t, 3), a=round(a, 4), Ek=round(float(jnp.sum(v**2)) * h**3, 2), Ekm=round(float(kin_total(phi, v)) * h**3, 2),
                 E2=round(E[0] / a**2, 2), E4=round(E[1] / a**4, 2), EV=round(E[2], 2),
                 Q=round(float(q.sum()), 3), Qabs=round(float(np.abs(q).sum()), 3),
                 rho_min=round(float(r.min()) / rv, 3), rho_med=round(float(np.median(r)) / rv, 3),
