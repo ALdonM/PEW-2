@@ -257,6 +257,7 @@ def measure(phi, v, t):
     g, f, p = energy_density(phi / rv, h, mu, cF, d2); g = split_g(phi / rv, g); g, p = g * rv**2, p * rv**2 * WV
     if CP: g = g * np.array(jnp.sum((phi / rv)**2, axis=0))**CP   # part191 : l'énergie mesurée contient le poids rho^(2CP) (absent des historiques part189/190)
     f4 = np.array(f); sf = f4.sum() + 1e-30; X4 = _xg[:, None, None]; x4 = float((f4 * X4).sum() / sf); y4 = float((f4 * _xg[None, :, None]).sum() / sf); z4 = float((f4 * _xg[None, None, :]).sum() / sf)   # part199 : centre de la densite de Faddeev (nulle dans la porteuse)
+    _mA = (_xg < 0)[:, None, None]; x4a = float((f4 * X4 * _mA).sum() / ((f4 * _mA).sum() + 1e-30)); x4b = float((f4 * X4 * (~_mA)).sum() / ((f4 * (~_mA)).sum() + 1e-30))   # part237 : centre de la densite de Faddeev par demi-espace x<0 / x>0 (paire de noeuds ; ajout de mesure seulement)
     E = np.array([float(jnp.sum(g)) * h**3, float(jnp.sum(f)) * h**3, float(jnp.sum(p)) * h**3])
     e = np.array(g / a**2 + f / a**4 + p) * h**3
     es = ndimage.gaussian_filter(e, 2, mode='wrap')
@@ -304,7 +305,7 @@ def measure(phi, v, t):
                 rho_min=round(float(r.min()) / rv, 3), rho_med=round(float(np.median(r)) / rv, 3),
                 order=round(float(np.linalg.norm(zz.reshape(4, -1).mean(1))), 4),
                 clusters=[[round(float(El[i]), 1), round(float(Ql[i]), 2)] for i in o],
-                x4=round(x4, 4), y4=round(y4, 4), z4=round(z4, 4),
+                x4=round(x4, 4), y4=round(y4, 4), z4=round(z4, 4), x4a=round(x4a, 4), x4b=round(x4b, 4),
                 centres=[[round(float(c) * h, 2) for c in cm] for cm in com],
                 deg=degree(np.array(phi, dtype=np.float64)),
                 deg_bloc=degree(np.array(phi, dtype=np.float64).reshape(4, N//2, 2, N//2, 2, N//2, 2).mean((2, 4, 6))),
