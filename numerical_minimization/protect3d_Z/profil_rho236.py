@@ -34,7 +34,8 @@ for i in (-1, 0, 1):
         for k in (-1, 0, 1):
             if (i, j, k) == (0, 0, 0): continue
             r = np.sqrt((X - c0[0] - i * L)**2 + (Y - c0[1] - j * L)**2 + (Z - c0[2] - k * L)**2)
-            img += np.interp(r, rc, np.nan_to_num(m0), right=0.0)
+            f = res['fit_12_24']; rmax = np.nanmax(rc[np.isfinite(m0)])
+            img += np.where(r <= rmax, np.interp(r, rc, np.nan_to_num(m0)), f['A'] * np.maximum(r, 1e-9)**(-f['n']))   # au-dela du profil mesure : loi de puissance ajustee sur [12,24] (part237 : correction de l'estimation des images, 0 par construction avant)
 r0 = np.sqrt((X - c0[0])**2 + (Y - c0[1])**2 + (Z - c0[2])**2)
 res['images_frac'] = {}
 for d in (12, 16, 20, 24):

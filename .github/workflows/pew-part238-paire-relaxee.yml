@@ -1,0 +1,1106 @@
+name: PEW part238 paire relaxee a coeurs figes puis relachee (L64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  A_d12_same:
+    name: part238 relax d12_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 12 --charge same --rc 5 --tag d12_same
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d12_same.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d12_same.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d12_same.npy | tee relaxe_d12_same.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d12_same
+          path: numerical_minimization/protect3d_Z/relaxe_d12_same.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d12_same.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d12_same --out paire_d12_same.json | tee paire_d12_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d12_same; cp relaxe_d12_same.log paire_d12_same.json paire_d12_same.log ../../resultats/part238/d12_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d12_same; git commit -q -m 'part238 d12_same relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d12_opp:
+    name: part238 relax d12_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 12 --charge opp --rc 5 --tag d12_opp
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d12_opp.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d12_opp.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d12_opp.npy | tee relaxe_d12_opp.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d12_opp
+          path: numerical_minimization/protect3d_Z/relaxe_d12_opp.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d12_opp.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d12_opp --out paire_d12_opp.json | tee paire_d12_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d12_opp; cp relaxe_d12_opp.log paire_d12_opp.json paire_d12_opp.log ../../resultats/part238/d12_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d12_opp; git commit -q -m 'part238 d12_opp relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d16_same:
+    name: part238 relax d16_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 16 --charge same --rc 5 --tag d16_same
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d16_same.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d16_same.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d16_same.npy | tee relaxe_d16_same.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d16_same
+          path: numerical_minimization/protect3d_Z/relaxe_d16_same.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d16_same.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d16_same --out paire_d16_same.json | tee paire_d16_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d16_same; cp relaxe_d16_same.log paire_d16_same.json paire_d16_same.log ../../resultats/part238/d16_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d16_same; git commit -q -m 'part238 d16_same relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d16_opp:
+    name: part238 relax d16_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 16 --charge opp --rc 5 --tag d16_opp
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d16_opp.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d16_opp.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d16_opp.npy | tee relaxe_d16_opp.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d16_opp
+          path: numerical_minimization/protect3d_Z/relaxe_d16_opp.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d16_opp.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d16_opp --out paire_d16_opp.json | tee paire_d16_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d16_opp; cp relaxe_d16_opp.log paire_d16_opp.json paire_d16_opp.log ../../resultats/part238/d16_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d16_opp; git commit -q -m 'part238 d16_opp relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d20_same:
+    name: part238 relax d20_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 20 --charge same --rc 5 --tag d20_same
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d20_same.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d20_same.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d20_same.npy | tee relaxe_d20_same.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d20_same
+          path: numerical_minimization/protect3d_Z/relaxe_d20_same.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d20_same.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d20_same --out paire_d20_same.json | tee paire_d20_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d20_same; cp relaxe_d20_same.log paire_d20_same.json paire_d20_same.log ../../resultats/part238/d20_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d20_same; git commit -q -m 'part238 d20_same relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d20_opp:
+    name: part238 relax d20_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 20 --charge opp --rc 5 --tag d20_opp
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d20_opp.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d20_opp.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d20_opp.npy | tee relaxe_d20_opp.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d20_opp
+          path: numerical_minimization/protect3d_Z/relaxe_d20_opp.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d20_opp.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d20_opp --out paire_d20_opp.json | tee paire_d20_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d20_opp; cp relaxe_d20_opp.log paire_d20_opp.json paire_d20_opp.log ../../resultats/part238/d20_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d20_opp; git commit -q -m 'part238 d20_opp relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d28_same:
+    name: part238 relax d28_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 28 --charge same --rc 5 --tag d28_same
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d28_same.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d28_same.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d28_same.npy | tee relaxe_d28_same.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d28_same
+          path: numerical_minimization/protect3d_Z/relaxe_d28_same.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d28_same.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d28_same --out paire_d28_same.json | tee paire_d28_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d28_same; cp relaxe_d28_same.log paire_d28_same.json paire_d28_same.log ../../resultats/part238/d28_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d28_same; git commit -q -m 'part238 d28_same relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  A_d28_opp:
+    name: part238 relax d28_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (coeurs figes)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 28 --charge opp --rc 5 --tag d28_opp
+      - name: Relaxation statique (nu=0)
+        run: python halo_relax.py --in depart_d28_opp.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --free libre_d28_opp.npy --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d28_opp.npy | tee relaxe_d28_opp.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair238_d28_opp
+          path: numerical_minimization/protect3d_Z/relaxe_d28_opp.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Energie d'interaction
+        if: always()
+        run: python paire_mesure.py relaxe_d28_opp.npy --seul depart/relaxe_Q1_nu0_L64.npy --nu 0 --h 0.5 --tag d28_opp --out paire_d28_opp.json | tee paire_d28_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d28_opp; cp relaxe_d28_opp.log paire_d28_opp.json paire_d28_opp.log ../../resultats/part238/d28_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d28_opp; git commit -q -m 'part238 d28_opp relax' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d12_same:
+    name: part238 chute d12_same
+    needs: A_d12_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d12_same
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d12_same.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d12_same 2>&1 | tee run_p238_d12_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d12_same; cp p238_d12_same_history.jsonl p238_d12_same_params.json p238_d12_same_state.json run_p238_d12_same.log ../../resultats/part238/d12_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d12_same; git commit -q -m 'part238 d12_same chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d12_opp:
+    name: part238 chute d12_opp
+    needs: A_d12_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d12_opp
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d12_opp.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d12_opp 2>&1 | tee run_p238_d12_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d12_opp; cp p238_d12_opp_history.jsonl p238_d12_opp_params.json p238_d12_opp_state.json run_p238_d12_opp.log ../../resultats/part238/d12_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d12_opp; git commit -q -m 'part238 d12_opp chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d16_same:
+    name: part238 chute d16_same
+    needs: A_d16_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d16_same
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d16_same.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d16_same 2>&1 | tee run_p238_d16_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d16_same; cp p238_d16_same_history.jsonl p238_d16_same_params.json p238_d16_same_state.json run_p238_d16_same.log ../../resultats/part238/d16_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d16_same; git commit -q -m 'part238 d16_same chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d16_opp:
+    name: part238 chute d16_opp
+    needs: A_d16_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d16_opp
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d16_opp.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d16_opp 2>&1 | tee run_p238_d16_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d16_opp; cp p238_d16_opp_history.jsonl p238_d16_opp_params.json p238_d16_opp_state.json run_p238_d16_opp.log ../../resultats/part238/d16_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d16_opp; git commit -q -m 'part238 d16_opp chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d20_same:
+    name: part238 chute d20_same
+    needs: A_d20_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d20_same
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d20_same.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d20_same 2>&1 | tee run_p238_d20_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d20_same; cp p238_d20_same_history.jsonl p238_d20_same_params.json p238_d20_same_state.json run_p238_d20_same.log ../../resultats/part238/d20_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d20_same; git commit -q -m 'part238 d20_same chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d20_opp:
+    name: part238 chute d20_opp
+    needs: A_d20_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d20_opp
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d20_opp.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d20_opp 2>&1 | tee run_p238_d20_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d20_opp; cp p238_d20_opp_history.jsonl p238_d20_opp_params.json p238_d20_opp_state.json run_p238_d20_opp.log ../../resultats/part238/d20_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d20_opp; git commit -q -m 'part238 d20_opp chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d28_same:
+    name: part238 chute d28_same
+    needs: A_d28_same
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d28_same
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d28_same.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d28_same 2>&1 | tee run_p238_d28_same.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d28_same; cp p238_d28_same_history.jsonl p238_d28_same_params.json p238_d28_same_state.json run_p238_d28_same.log ../../resultats/part238/d28_same/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d28_same; git commit -q -m 'part238 d28_same chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  B_d28_opp:
+    name: part238 chute d28_opp
+    needs: A_d28_opp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Paire relaxee
+        uses: actions/download-artifact@v4
+        with:
+          name: pair238_d28_opp
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart en float32
+        run: python -c "import numpy as np; np.save('init.npy', np.load('depart/relaxe_d28_opp.npy').astype(np.float32))"
+      - name: Chute
+        env:
+          N: '128'
+          NB: '128'
+          H: '0.5'
+          E0: '0.25'
+          DT: '0.005'
+          T0: '0'
+          MODE: 'hot'
+          TC0: '1000000'
+          TH: '0'
+          TC: '0'
+          TSTART_H: '0'
+          G0: '0'
+          WARM: '0'
+          MU: '0.375'
+          MEAS: '0.5'
+          SNAP: '1000'
+          TIME_BUDGET: '20500'
+          JAX_PLATFORM_NAME: 'cpu'
+          OMP_NUM_THREADS: '4'
+          BARRIER: '0'
+          NOEUDS: '0'
+          KC: '0'
+          SEED: '1'
+          FINAL32: '1'
+          CP: '0'
+          MEANC: '0'
+          SPSIG: '0.3'
+          KW0: '1'
+          WA: '1'
+          WR: '1'
+          WV: '1'
+          KT: '1'
+          KF: '1'
+          NU: '0'
+          GRAD: '0'
+          INIT: 'file'
+          INIT_FILE: 'init.npy'
+          ALIGN: '0'
+          SPREF: '1'
+          SPR0: '0'
+          SPRB: '0'
+          RF: '12'
+          KTA: '0'
+          V0ROT: '0.0'
+          GRADA: '0.0'
+          T_END: '12'
+          MEASP: '1'
+          NITER: '1'
+        run: python -u dyn186c.py p238_d28_opp 2>&1 | tee run_p238_d28_opp.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part238/d28_opp; cp p238_d28_opp_history.jsonl p238_d28_opp_params.json p238_d28_opp_state.json run_p238_d28_opp.log ../../resultats/part238/d28_opp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part238/d28_opp; git commit -q -m 'part238 d28_opp chute' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
