@@ -1,0 +1,6 @@
+E2 342.740 (ref 342.740) E4 487.039 (ref 487.039) EV 32.357 (ref 32.355) E 862.136 (ref 862.134)  Q/E 0.8702
+kappa 2 : max|a| lin 3.842 nl 0.907 ; delta_A(12) lin 1.1147 nl 0.3904 ; 1/r ponctuel 2.4874 ; acc/E(20) lin -4.73e-02 nl -1.64e-02 newton 6.49e-02
+kappa 100 : max|a| lin 0.077 nl 0.073 ; delta_A(12) lin 0.0223 nl 0.0213 ; 1/r ponctuel 0.0497 ; acc/E(20) lin -9.46e-04 nl -9.05e-04 newton 1.30e-03
+kappa 300 : max|a| lin 0.026 nl 0.025 ; delta_A(12) lin 0.0074 nl 0.0073 ; 1/r ponctuel 0.0166 ; acc/E(20) lin -3.15e-04 nl -3.11e-04 newton 4.33e-04
+kappa 1000 : max|a| lin 0.008 nl 0.008 ; delta_A(12) lin 0.0022 nl 0.0022 ; 1/r ponctuel 0.0050 ; acc/E(20) lin -9.46e-05 nl -9.42e-05 newton 1.30e-04
+delta_rho mesure : {'8': 0.06776252369761226, '12': 0.016939898024521047, '16': 0.0041984186428502025, '20': 0.0014655267646635404, '24': 0.0008167279394569983}
