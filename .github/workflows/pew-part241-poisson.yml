@@ -1,0 +1,124 @@
+name: PEW part241 porteuse sans masse Poisson hors ligne
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  poisson_Q1:
+    name: part241 poisson_Q1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Poisson
+        run: python3 poisson_A241.py depart/relaxe_Q1_nu0_L64.npy ../../resultats/part215/comp_Q1_nu0_L64.json poisson_Q1.json --kappas 2,100,300,1000 2>&1 | tee poisson_Q1.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part241; cp poisson_Q1.json poisson_Q1.log ../../resultats/part241/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part241; git commit -q -m 'part241 poisson_Q1' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  poisson_Q2:
+    name: part241 poisson_Q2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q2_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Poisson
+        run: python3 poisson_A241.py depart/relaxe_Q2_nu0_L64.npy ../../resultats/part215/comp_Q2_nu0_L64.json poisson_Q2.json --kappas 2,100,300,1000 2>&1 | tee poisson_Q2.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part241; cp poisson_Q2.json poisson_Q2.log ../../resultats/part241/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part241; git commit -q -m 'part241 poisson_Q2' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  poisson_Q3:
+    name: part241 poisson_Q3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q3_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Poisson
+        run: python3 poisson_A241.py depart/relaxe_Q3_nu0_L64.npy ../../resultats/part215/comp_Q3_nu0_L64.json poisson_Q3.json --kappas 2,100,300,1000 2>&1 | tee poisson_Q3.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part241; cp poisson_Q3.json poisson_Q3.log ../../resultats/part241/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part241; git commit -q -m 'part241 poisson_Q3' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
