@@ -18,7 +18,7 @@ for h in ('h05', 'h04'):
     for i in range(1, len(t)):
         if ok[i] and ok[i - 1] and Rr[i - 1] < 0.9 <= Rr[i]: cross = t[i - 1] + (0.9 - Rr[i - 1]) / (Rr[i] - Rr[i - 1]) * (t[i] - t[i - 1]); break
     i12 = np.argmin(abs(t - 12)); Rmax = np.nanmax(Rr); tmax = t[np.nanargmax(Rr)]
-    out[h] = dict(xodd12=xo[i12], plateau=np.nanmean(Rr[k]), cross=cross, c12=c[i12], c20=c[-1], R20=Rr[-1], Rmax=Rmax, tmax=tmax, redesc=(Rmax - Rr[-2]) / Rmax,
+    out[h] = dict(xodd12=xo[i12], plateau=np.nanmean(Rr[k]), cross=cross, c12=c[i12], c20=c[-1], R20=Rr[-1], Rmax=Rmax, tmax=tmax, redesc=(Rmax - Rr[-1 - s]) / Rmax, Rlast=Rr[-1 - s],
                   ar_max_8_12=np.nanmax(ar[(t >= 8) & (t <= 12)]), dH=(H[-1] - H[0]) / H[0], dEtot=((p['Etot'][-1] - p['Etot'][0]) / p['Etot'][0], (m['Etot'][-1] - m['Etot'][0]) / m['Etot'][0]),
                   dHpm=((p['Hcons'][-1] - p['Hcons'][0]) / p['Hcons'][0], (m['Hcons'][-1] - m['Hcons'][0]) / m['Hcons'][0]), t=t, R=Rr, ar=ar, c=c, xo=xo)
     print(h, {k_: (round(v_, 5) if isinstance(v_, float) else v_) for k_, v_ in out[h].items() if k_ not in ('t', 'R', 'ar', 'c', 'xo')})
@@ -28,7 +28,7 @@ A, B = out['h05'], out['h04']
 print('\nPn1 x_odd(12) h05 = %.4f (ref -0,8170) ecart %.2f %%' % (A['xodd12'], 100 * (A['xodd12'] / -0.8170 - 1)))
 print('Pn2 plateau h05 = %.4f ; Pn3 plateau h04 = %.4f, ecart %.2f %% ; crossings R=0,9 : %.2f / %.2f' % (A['plateau'], B['plateau'], 100 * (B['plateau'] / A['plateau'] - 1), A['cross'], B['cross']))
 print('Pn4 c(12) h05 %.4f h04 %.4f ecart %.2f %%' % (A['c12'], B['c12'], 100 * (B['c12'] / A['c12'] - 1)))
-print('Pn5 redescente (Rmax-R(t=19,5))/Rmax : h05 %.3f h04 %.3f ; Rmax %.3f (t=%.1f) / %.3f (t=%.1f)' % (A['redesc'], B['redesc'], A['Rmax'], A['tmax'], B['Rmax'], B['tmax']))
+print('Pn5 redescente (Rmax-R(t=19))/Rmax : h05 %.3f h04 %.3f ; Rmax %.3f (t=%.1f) / %.3f (t=%.1f)' % (A['redesc'], B['redesc'], A['Rmax'], A['tmax'], B['Rmax'], B['tmax']))
 print('Pn6 max a/(F/H) sur [8,12] : %.3f / %.3f' % (A['ar_max_8_12'], B['ar_max_8_12']))
 print('Pn7 dHcons : %.2e / %.2e ; dEtot : %s / %s' % (A['dH'], B['dH'], A['dEtot'], B['dEtot']))
 print('Pn8 x_odd(12) h04 = %.4f ecart %.2f %%' % (B['xodd12'], 100 * (B['xodd12'] / A['xodd12'] - 1)))
