@@ -1,0 +1,23 @@
+--- /tmp/dyn186c_avant_part244.py	2026-12-02 22:30:55.095383510 +0100
++++ dyn186c.py	2026-12-02 22:31:17.610545606 +0100
+@@ -233,6 +233,11 @@
+     v0 = np.zeros((4, N, N, N))
+     V0ROT = env('V0ROT', 0.0)   # part221 : rotation interne de phase de Z2 a la frequence V0ROT : v0 = omega * (0,0,-phi3,phi2)
+     if V0ROT != 0.0: v0 = V0ROT * np.stack([0 * phi[0], 0 * phi[1], -phi[3], phi[2]])
++    OMG = env('OMG', 0.0)   # part244 : rotation de phase globale du fond (Z -> e^{i chi} Z, invisible a n), vitesse de rotation Om(x) = OMG (1 + GOMG x) ; OMGS=1 : champ mis a l'amplitude d'equilibre centrifuge rho_eq(Om), KT Om^2 = mu^2 (1 - 1/(rho^2+d2)^2)  (convention L = KT|phidot|^2 - E)
++    if OMG != 0.0:
++        _xo = (np.arange(N) - N / 2 + 0.5) * h; Om = OMG * (1.0 + env('GOMG', 0.0) * _xo[:, None, None] * np.ones((1, N, N)) + env('OMGSIN', 0.0) * np.sin(2 * np.pi * _xo / (N * h))[:, None, None] * np.ones((1, N, N)))   # OMGSIN : houle periodique sin(2 pi x/L) (pas de couture, noeud au passage a zero)
++        if env('OMGS', 0.0) > 0: phi = phi * np.sqrt(np.maximum((1.0 - env('KT', 1.0) * Om**2 / mu**2)**-0.5 - d2, 1e-6))[None]
++        v0 = v0 + Om[None] * np.stack([-phi[1], phi[0], -phi[3], phi[2]])
+     WAVE = env('WAVE', '')   # part188 : paquet d'ondes 'phase' (Goldstone U(1), sans masse, Z -> e^{i chi} Z) ou 'amp' (mode d'amplitude, massif) vers +x
+     if WAVE:
+         WK, WEPS, WX0, WSIG = env('WK', 1.0), env('WEPS', 0.1), env('WX0', -10.0), env('WSIG', 3.0)
+@@ -249,7 +254,7 @@
+         print('paquet', WAVE, 'k', WK, 'omega', om, 'vg', vg, 'eps', WEPS, flush=True)
+     phi = jnp.array(phi.astype(np.float32)); v = jnp.array(v0.astype(np.float32)); t = t0
+     PHIREF = phi   # part224 : champ de depart, cible de l'eponge si SPREF=1
+-    json.dump(dict(N=N, h=h, mu=mu, e0=e0, xi0=xi0, seed=seed, MODE=MODE, G0=G0, t0=t0, dt=dt, INIT=INIT, T_END=T_END, TSTART=TSTART, TQ=TQ, THOLD=THOLD, TON=TON, KC=KC, G0R=G0R, BARRIER=BARRIER, EPSB=EPSB, CSTAR=CSTAR, KNOT_SIGN=KNOT_SIGN, EINJ=EINJ, INIT_FILE=INIT_FILE, NB=NB, GRADA=GRADA, KF=KF, KT=KT, SPR0=SPR0, SPRB=SPRB, SPSIG=SPSIG, NU=NU, A0=A0, V0ROT=V0ROT, ALIGN=env('ALIGN', 0.0), SPREF=env('SPREF', 0.0), KTA=KTA, NITER=NITER, T1OLD=env('T1OLD', 0), MEASP=env('MEASP', 0.0), RF=env('RF', 12.0)), open(f"{TAG}_params.json", "w"))
++    json.dump(dict(N=N, h=h, mu=mu, e0=e0, xi0=xi0, seed=seed, MODE=MODE, G0=G0, t0=t0, dt=dt, INIT=INIT, T_END=T_END, TSTART=TSTART, TQ=TQ, THOLD=THOLD, TON=TON, KC=KC, G0R=G0R, BARRIER=BARRIER, EPSB=EPSB, CSTAR=CSTAR, KNOT_SIGN=KNOT_SIGN, EINJ=EINJ, INIT_FILE=INIT_FILE, NB=NB, GRADA=GRADA, KF=KF, KT=KT, SPR0=SPR0, SPRB=SPRB, SPSIG=SPSIG, NU=NU, A0=A0, V0ROT=V0ROT, OMG=env('OMG', 0.0), GOMG=env('GOMG', 0.0), OMGS=env('OMGS', 0.0), OMGSIN=env('OMGSIN', 0.0), ALIGN=env('ALIGN', 0.0), SPREF=env('SPREF', 0.0), KTA=KTA, NITER=NITER, T1OLD=env('T1OLD', 0), MEASP=env('MEASP', 0.0), RF=env('RF', 12.0)), open(f"{TAG}_params.json", "w"))
+ 
+ PROJ = list(np.load(f"{TAG}_proj.npy")) if os.path.exists(f"{TAG}_proj.npy") else []   # part181 : projection de la densité d'énergie sur le plan xy à chaque mesure (float16)
+ def measure(phi, v, t):
