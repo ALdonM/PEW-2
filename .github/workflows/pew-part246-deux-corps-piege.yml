@@ -1,0 +1,260 @@
+name: PEW part246 deux corps relaxes sous piege
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  d12_same_trap:
+    name: part246 d12_same_trap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (aucun site fige)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 12 --charge same --rc 0.1 --tag d12_same_trap
+      - name: Relaxation sous piege (nu=0)
+        run: python halo_relax_pen.py --in depart_d12_same_trap.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 6,0.05 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d12_same_trap.npy | tee relaxe_d12_same_trap.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair246_d12_same_trap
+          path: numerical_minimization/protect3d_Z/relaxe_d12_same_trap.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Mesure (energie physique, centroides, force du piege)
+        if: always()
+        run: python paire_pen_mesure.py relaxe_d12_same_trap.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 6 --kappa 0.05 --nu 0 --h 0.5 --tag d12_same_trap --out paire_d12_same_trap.json | tee paire_d12_same_trap.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part246/d12_same_trap; cp relaxe_d12_same_trap.log paire_d12_same_trap.json paire_d12_same_trap.log ../../resultats/part246/d12_same_trap/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part246/d12_same_trap; git commit -q -m 'part246 d12_same_trap' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  d16_same_trap:
+    name: part246 d16_same_trap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (aucun site fige)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 16 --charge same --rc 0.1 --tag d16_same_trap
+      - name: Relaxation sous piege (nu=0)
+        run: python halo_relax_pen.py --in depart_d16_same_trap.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 8,0.05 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d16_same_trap.npy | tee relaxe_d16_same_trap.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair246_d16_same_trap
+          path: numerical_minimization/protect3d_Z/relaxe_d16_same_trap.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Mesure (energie physique, centroides, force du piege)
+        if: always()
+        run: python paire_pen_mesure.py relaxe_d16_same_trap.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 8 --kappa 0.05 --nu 0 --h 0.5 --tag d16_same_trap --out paire_d16_same_trap.json | tee paire_d16_same_trap.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part246/d16_same_trap; cp relaxe_d16_same_trap.log paire_d16_same_trap.json paire_d16_same_trap.log ../../resultats/part246/d16_same_trap/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part246/d16_same_trap; git commit -q -m 'part246 d16_same_trap' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  d20_same_trap:
+    name: part246 d20_same_trap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (aucun site fige)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 20 --charge same --rc 0.1 --tag d20_same_trap
+      - name: Relaxation sous piege (nu=0)
+        run: python halo_relax_pen.py --in depart_d20_same_trap.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 10,0.05 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d20_same_trap.npy | tee relaxe_d20_same_trap.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair246_d20_same_trap
+          path: numerical_minimization/protect3d_Z/relaxe_d20_same_trap.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Mesure (energie physique, centroides, force du piege)
+        if: always()
+        run: python paire_pen_mesure.py relaxe_d20_same_trap.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 10 --kappa 0.05 --nu 0 --h 0.5 --tag d20_same_trap --out paire_d20_same_trap.json | tee paire_d20_same_trap.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part246/d20_same_trap; cp relaxe_d20_same_trap.log paire_d20_same_trap.json paire_d20_same_trap.log ../../resultats/part246/d20_same_trap/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part246/d20_same_trap; git commit -q -m 'part246 d20_same_trap' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  d28_same_trap:
+    name: part246 d28_same_trap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (aucun site fige)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 28 --charge same --rc 0.1 --tag d28_same_trap
+      - name: Relaxation sous piege (nu=0)
+        run: python halo_relax_pen.py --in depart_d28_same_trap.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 14,0.05 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d28_same_trap.npy | tee relaxe_d28_same_trap.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair246_d28_same_trap
+          path: numerical_minimization/protect3d_Z/relaxe_d28_same_trap.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Mesure (energie physique, centroides, force du piege)
+        if: always()
+        run: python paire_pen_mesure.py relaxe_d28_same_trap.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 14 --kappa 0.05 --nu 0 --h 0.5 --tag d28_same_trap --out paire_d28_same_trap.json | tee paire_d28_same_trap.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part246/d28_same_trap; cp relaxe_d28_same_trap.log paire_d28_same_trap.json paire_d28_same_trap.log ../../resultats/part246/d28_same_trap/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part246/d28_same_trap; git commit -q -m 'part246 d28_same_trap' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
+  d20_opp_trap:
+    name: part246 d20_opp_trap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart de la paire (aucun site fige)
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 20 --charge opp --rc 0.1 --tag d20_opp_trap
+      - name: Relaxation sous piege (nu=0)
+        run: python halo_relax_pen.py --in depart_d20_opp_trap.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 10,0.05 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d20_opp_trap.npy | tee relaxe_d20_opp_trap.log
+      - name: Artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair246_d20_opp_trap
+          path: numerical_minimization/protect3d_Z/relaxe_d20_opp_trap.npy
+          if-no-files-found: error
+          retention-days: 30
+      - name: Mesure (energie physique, centroides, force du piege)
+        if: always()
+        run: python paire_pen_mesure.py relaxe_d20_opp_trap.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 10 --kappa 0.05 --nu 0 --h 0.5 --tag d20_opp_trap --out paire_d20_opp_trap.json | tee paire_d20_opp_trap.log
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part246/d20_opp_trap; cp relaxe_d20_opp_trap.log paire_d20_opp_trap.json paire_d20_opp_trap.log ../../resultats/part246/d20_opp_trap/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part246/d20_opp_trap; git commit -q -m 'part246 d20_opp_trap' || exit 0
+          ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
+          test $ok = 1
