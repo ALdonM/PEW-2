@@ -18,11 +18,15 @@ x = ((np.arange(N) - N / 2 + 0.5) * a.h)[:, None, None]
 U = a.kappa * (np.abs(x) - a.x0)**2; dU = 2 * a.kappa * (np.abs(x) - a.x0) * np.sign(x)
 mA, mB = (x < 0) * np.ones_like(f), (x > 0) * np.ones_like(f)
 XA = float((f * x * mA).sum() / (f * mA).sum()); XB = float((f * x * mB).sum() / (f * mB).sum())
-FB = float((f * dU * mB).sum() * a.h**3); FA = float(-(f * dU * mA).sum() * a.h**3)   # force d'interaction sur B (+x) et sur A (-x) ; >0 : repulsion
+FB = float((f * dU * mB).sum() * a.h**3); FA = float(-(f * dU * mA).sum() * a.h**3)   # force d'interaction sur B (+x) et sur A (-x) ; >0 : repulsion (U' analytique)
+Uc = lambda xx: a.kappa * (np.abs(xx) - a.x0)**2
+dUc = (Uc(x + a.h) - Uc(x - a.h)) / (2 * a.h)   # derivee centree sur reseau (exacte pour le gradient discret)
+FBc = float((f * dUc * mB).sum() * a.h**3); FAc = float(-(f * dUc * mA).sum() * a.h**3)
+f_mid = float((f * (np.abs(x) < 0.5)).sum() * a.h**3)   # densite de Faddeev au plan median (|x|<0,5) : mesure de l'erreur du coude
 Etrap = float((f * U).sum() * a.h**3)
 try:
     import degre; Q = float(degre.degree(P))
 except Exception as ex: Q = None
-r = dict(tag=a.tag, E_phys=Ep, E_seul=Es, E_int=Ep - 2 * Es, E_trap=Etrap, XA=XA, XB=XB, D=XB - XA, F_int_B=FB, F_int_A=FA, Q=Q, rho_min=float(rho.min()), x0=a.x0, kappa=a.kappa)
+r = dict(tag=a.tag, E_phys=Ep, E_seul=Es, E_int=Ep - 2 * Es, E_trap=Etrap, XA=XA, XB=XB, D=XB - XA, F_int_B=FB, F_int_A=FA, F_int_B_centree=FBc, F_int_A_centree=FAc, diag_FA_FB=abs(FA - FB), diag_FA_FB_centree=abs(FAc - FBc), f_mid=f_mid, Q=Q, rho_min=float(rho.min()), x0=a.x0, kappa=a.kappa)
 print(json.dumps(r))
 if a.out: json.dump(r, open(a.out, 'w'), indent=1)

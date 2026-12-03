@@ -184,6 +184,7 @@ def main():
         _z2.energy_density = _ed_a
         print("amplitude de fond a =", a.a, flush=True)
     if a.trap:
+        assert a.slab <= 0, '--slab incompatible avec --trap (abscisse fausse sur les tranches)'
         import zlat as _z4
         _x0, _kap = (float(x) for x in a.trap.split(","))
         _ed4 = _z4.energy_density
