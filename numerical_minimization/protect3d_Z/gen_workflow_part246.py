@@ -5,7 +5,7 @@ from gen_workflow_part233 import PRE, HEAD, dl
 H = HEAD.replace("name: PEW part233 suites de part232 (Q2 L64, anisotropie depuis etat relaxe, eponge, dt et h)", "name: PEW part246 deux corps relaxes sous piege")
 Q1 = G.Q1L64; KAP = 0.01   # 0,05 refuse par l'audit (detruit la charge) ; 0,01 conserve Q a N=64
 def job(d, ch, KAP=KAP, solo=False):
-    k = (f"d{d}_solo_trap" if solo else f"d{d}_{ch}_trap" + ('' if KAP == 0.01 else f"_k{KAP:g}")); x0 = d / 2
+    k = (f"d{d}_solo_trap" if solo else f"d{d}_{ch}_trap" + ('' if KAP == 0.01 else '_k003')); x0 = d / 2
     L = [f"  {k}:", f"    name: part246 {k}"] + PRE + dl(Q1[0], Q1[1]) + [
         "      - name: Depart de la paire (aucun site fige)", (f"        run: python solo_depart.py depart/{Q1[2]} --s {d} --tag {k}" if solo else f"        run: python paire_depart.py depart/{Q1[2]} --h 0.5 --dir x --s {d} --charge {ch} --rc 0.1 --tag {k}"),
         "      - name: Relaxation sous piege (nu=0)", f"        run: python halo_relax_pen.py --in depart_{k}.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap {x0:g},{KAP} --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_{k}.npy | tee relaxe_{k}.log",

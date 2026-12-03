@@ -258,8 +258,8 @@ jobs:
           git add resultats/part246/d20_opp_trap; git commit -q -m 'part246 d20_opp_trap' || exit 0
           ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
           test $ok = 1
-  d20_same_trap_k0.003:
-    name: part246 d20_same_trap_k0.003
+  d20_same_trap_k003:
+    name: part246 d20_same_trap_k003
     runs-on: ubuntu-24.04
     timeout-minutes: 358
     defaults:
@@ -286,26 +286,26 @@ jobs:
           repository: ${{ github.repository }}
           path: numerical_minimization/protect3d_Z/depart
       - name: Depart de la paire (aucun site fige)
-        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 20 --charge same --rc 0.1 --tag d20_same_trap_k0.003
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 20 --charge same --rc 0.1 --tag d20_same_trap_k003
       - name: Relaxation sous piege (nu=0)
-        run: python halo_relax_pen.py --in depart_d20_same_trap_k0.003.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 10,0.003 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d20_same_trap_k0.003.npy | tee relaxe_d20_same_trap_k0.003.log
+        run: python halo_relax_pen.py --in depart_d20_same_trap_k003.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 10,0.003 --maxit 3000 --save 200 --tmax 17500 --no-degree --out relaxe_d20_same_trap_k003.npy | tee relaxe_d20_same_trap_k003.log
       - name: Artefact
         uses: actions/upload-artifact@v4
         with:
-          name: pair246_d20_same_trap_k0.003
-          path: numerical_minimization/protect3d_Z/relaxe_d20_same_trap_k0.003.npy
+          name: pair246_d20_same_trap_k003
+          path: numerical_minimization/protect3d_Z/relaxe_d20_same_trap_k003.npy
           if-no-files-found: error
           retention-days: 30
       - name: Mesure (energie physique, centroides, force du piege)
         if: always()
-        run: python paire_pen_mesure.py relaxe_d20_same_trap_k0.003.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 10 --kappa 0.003 --nu 0 --h 0.5 --tag d20_same_trap_k0.003 --out paire_d20_same_trap_k0.003.json | tee paire_d20_same_trap_k0.003.log
+        run: python paire_pen_mesure.py relaxe_d20_same_trap_k003.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 10 --kappa 0.003 --nu 0 --h 0.5 --tag d20_same_trap_k003 --out paire_d20_same_trap_k003.json | tee paire_d20_same_trap_k003.log
       - name: Archive
         if: always()
         run: |
-          mkdir -p ../../resultats/part246/d20_same_trap_k0.003; cp relaxe_d20_same_trap_k0.003.log paire_d20_same_trap_k0.003.json paire_d20_same_trap_k0.003.log ../../resultats/part246/d20_same_trap_k0.003/ 2>/dev/null || true
+          mkdir -p ../../resultats/part246/d20_same_trap_k003; cp relaxe_d20_same_trap_k003.log paire_d20_same_trap_k003.json paire_d20_same_trap_k003.log ../../resultats/part246/d20_same_trap_k003/ 2>/dev/null || true
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           cd ../..
-          git add resultats/part246/d20_same_trap_k0.003; git commit -q -m 'part246 d20_same_trap_k0.003' || exit 0
+          git add resultats/part246/d20_same_trap_k003; git commit -q -m 'part246 d20_same_trap_k003' || exit 0
           ok=0; for i in $(seq 1 30); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null; sleep $((RANDOM % 40 + 5)); done
           test $ok = 1
   d12_solo_trap:
