@@ -1,0 +1,630 @@
+name: PEW part253 balayage orientation relative des noeuds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  r0_A:
+    name: part253 r0_A
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 24 --charge same --rc 0.1 --rot-axis x --rot-deg 0 --tag r0
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r0.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r0 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r0.npy | tee relaxe_r0_A.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r0_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r0.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r0_A
+          path: |
+            numerical_minimization/protect3d_Z/plat_r0_*.npy
+            numerical_minimization/protect3d_Z/plat_r0_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r0.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r0_A --out paire_r0_A.json | tee paire_r0_A.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r0_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r0_A.log
+            numerical_minimization/protect3d_Z/paire_r0_A.json
+            numerical_minimization/protect3d_Z/paire_r0_A.log
+            numerical_minimization/protect3d_Z/plat_r0_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r0_A; cp relaxe_r0_A.log paire_r0_A.json paire_r0_A.log plat_r0_*.json ../../resultats/part253/r0_A/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r0_A; git commit -q -m 'part253 r0_A' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r0_B:
+    name: part253 r0_B
+    needs: r0_A
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de la tranche A
+        uses: actions/download-artifact@v4
+        with:
+          name: pair253_r0_A
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python perturbe.py depart/relaxe_r0.npy --mode bruit --amp 0.01 --env 24 --seed 5 --h 0.5 --out depart_r0.npy
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r0.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r0 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r0.npy | tee relaxe_r0_B.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r0_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r0.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r0_B
+          path: |
+            numerical_minimization/protect3d_Z/plat_r0_*.npy
+            numerical_minimization/protect3d_Z/plat_r0_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r0.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r0_B --out paire_r0_B.json | tee paire_r0_B.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r0_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r0_B.log
+            numerical_minimization/protect3d_Z/paire_r0_B.json
+            numerical_minimization/protect3d_Z/paire_r0_B.log
+            numerical_minimization/protect3d_Z/plat_r0_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r0_B; cp relaxe_r0_B.log paire_r0_B.json paire_r0_B.log plat_r0_*.json ../../resultats/part253/r0_B/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r0_B; git commit -q -m 'part253 r0_B' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r30_A:
+    name: part253 r30_A
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 24 --charge same --rc 0.1 --rot-axis x --rot-deg 30 --tag r30
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r30.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r30 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r30.npy | tee relaxe_r30_A.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r30_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r30.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r30_A
+          path: |
+            numerical_minimization/protect3d_Z/plat_r30_*.npy
+            numerical_minimization/protect3d_Z/plat_r30_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r30.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r30_A --out paire_r30_A.json | tee paire_r30_A.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r30_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r30_A.log
+            numerical_minimization/protect3d_Z/paire_r30_A.json
+            numerical_minimization/protect3d_Z/paire_r30_A.log
+            numerical_minimization/protect3d_Z/plat_r30_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r30_A; cp relaxe_r30_A.log paire_r30_A.json paire_r30_A.log plat_r30_*.json ../../resultats/part253/r30_A/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r30_A; git commit -q -m 'part253 r30_A' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r30_B:
+    name: part253 r30_B
+    needs: r30_A
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de la tranche A
+        uses: actions/download-artifact@v4
+        with:
+          name: pair253_r30_A
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python perturbe.py depart/relaxe_r30.npy --mode bruit --amp 0.01 --env 24 --seed 5 --h 0.5 --out depart_r30.npy
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r30.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r30 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r30.npy | tee relaxe_r30_B.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r30_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r30.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r30_B
+          path: |
+            numerical_minimization/protect3d_Z/plat_r30_*.npy
+            numerical_minimization/protect3d_Z/plat_r30_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r30.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r30_B --out paire_r30_B.json | tee paire_r30_B.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r30_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r30_B.log
+            numerical_minimization/protect3d_Z/paire_r30_B.json
+            numerical_minimization/protect3d_Z/paire_r30_B.log
+            numerical_minimization/protect3d_Z/plat_r30_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r30_B; cp relaxe_r30_B.log paire_r30_B.json paire_r30_B.log plat_r30_*.json ../../resultats/part253/r30_B/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r30_B; git commit -q -m 'part253 r30_B' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r60_A:
+    name: part253 r60_A
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 24 --charge same --rc 0.1 --rot-axis x --rot-deg 60 --tag r60
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r60.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r60 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r60.npy | tee relaxe_r60_A.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r60_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r60.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r60_A
+          path: |
+            numerical_minimization/protect3d_Z/plat_r60_*.npy
+            numerical_minimization/protect3d_Z/plat_r60_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r60.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r60_A --out paire_r60_A.json | tee paire_r60_A.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r60_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r60_A.log
+            numerical_minimization/protect3d_Z/paire_r60_A.json
+            numerical_minimization/protect3d_Z/paire_r60_A.log
+            numerical_minimization/protect3d_Z/plat_r60_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r60_A; cp relaxe_r60_A.log paire_r60_A.json paire_r60_A.log plat_r60_*.json ../../resultats/part253/r60_A/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r60_A; git commit -q -m 'part253 r60_A' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r60_B:
+    name: part253 r60_B
+    needs: r60_A
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de la tranche A
+        uses: actions/download-artifact@v4
+        with:
+          name: pair253_r60_A
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python perturbe.py depart/relaxe_r60.npy --mode bruit --amp 0.01 --env 24 --seed 5 --h 0.5 --out depart_r60.npy
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r60.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r60 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r60.npy | tee relaxe_r60_B.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r60_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r60.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r60_B
+          path: |
+            numerical_minimization/protect3d_Z/plat_r60_*.npy
+            numerical_minimization/protect3d_Z/plat_r60_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r60.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r60_B --out paire_r60_B.json | tee paire_r60_B.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r60_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r60_B.log
+            numerical_minimization/protect3d_Z/paire_r60_B.json
+            numerical_minimization/protect3d_Z/paire_r60_B.log
+            numerical_minimization/protect3d_Z/plat_r60_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r60_B; cp relaxe_r60_B.log paire_r60_B.json paire_r60_B.log plat_r60_*.json ../../resultats/part253/r60_B/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r60_B; git commit -q -m 'part253 r60_B' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r90_A:
+    name: part253 r90_A
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python paire_depart.py depart/relaxe_Q1_nu0_L64.npy --h 0.5 --dir x --s 24 --charge same --rc 0.1 --rot-axis x --rot-deg 90 --tag r90
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r90.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r90 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r90.npy | tee relaxe_r90_A.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r90_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r90.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r90_A
+          path: |
+            numerical_minimization/protect3d_Z/plat_r90_*.npy
+            numerical_minimization/protect3d_Z/plat_r90_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r90.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r90_A --out paire_r90_A.json | tee paire_r90_A.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r90_A
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r90_A.log
+            numerical_minimization/protect3d_Z/paire_r90_A.json
+            numerical_minimization/protect3d_Z/paire_r90_A.log
+            numerical_minimization/protect3d_Z/plat_r90_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r90_A; cp relaxe_r90_A.log paire_r90_A.json paire_r90_A.log plat_r90_*.json ../../resultats/part253/r90_A/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r90_A; git commit -q -m 'part253 r90_A' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  r90_B:
+    name: part253 r90_B
+    needs: r90_A
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: champ_relaxe_Q1_nu0_L64
+          run-id: 45895033007
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de la tranche A
+        uses: actions/download-artifact@v4
+        with:
+          name: pair253_r90_A
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Depart
+        run: python perturbe.py depart/relaxe_r90.npy --mode bruit --amp 0.01 --env 24 --seed 5 --h 0.5 --out depart_r90.npy
+      - name: Relaxation
+        run: python halo_relax_pen2.py --in depart_r90.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --trace 20 --plat plat_r90 --gplat 5e-5 --lplat 200 --maxit 3000 --save 100 --tmax 17500 --no-degree --out relaxe_r90.npy | tee relaxe_r90_B.log
+      - name: Champ en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pair253_r90_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r90.npy
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Paliers en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plat253_r90_B
+          path: |
+            numerical_minimization/protect3d_Z/plat_r90_*.npy
+            numerical_minimization/protect3d_Z/plat_r90_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Mesure
+        if: always()
+        run: python paire_pen_mesure.py relaxe_r90.npy --seul depart/relaxe_Q1_nu0_L64.npy --x0 12 --kappa 0.01 --nu 0 --h 0.5 --tag r90_B --out paire_r90_B.json | tee paire_r90_B.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res253_r90_B
+          path: |
+            numerical_minimization/protect3d_Z/relaxe_r90_B.log
+            numerical_minimization/protect3d_Z/paire_r90_B.json
+            numerical_minimization/protect3d_Z/paire_r90_B.log
+            numerical_minimization/protect3d_Z/plat_r90_*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part253/r90_B; cp relaxe_r90_B.log paire_r90_B.json paire_r90_B.log plat_r90_*.json ../../resultats/part253/r90_B/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part253/r90_B; git commit -q -m 'part253 r90_B' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1

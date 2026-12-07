@@ -12,7 +12,19 @@ def qprod(A, B):
     return np.stack([a0*b0-a1*b1-a2*b2-a3*b3, a0*b1+a1*b0+a2*b3-a3*b2, a0*b2-a1*b3+a2*b0+a3*b1, a0*b3+a1*b2-a2*b1+a3*b0])
 
 
-def construire(k1, h, direction, s, charge, rc):
+def tourne(f, axe, deg):
+    """rotation spatiale du champ f (4,N,N,N) d'un angle deg autour de l'axe (x|y|z) passant par le centre de la boite (indice (N-1)/2), interpolation cubique periodique. Les 4 composantes de Z sont scalaires sous cette rotation."""
+    from scipy.ndimage import affine_transform
+    if deg == 0: return f
+    N = f.shape[1]; c = (N - 1) / 2.0
+    t = np.deg2rad(deg); co, si = np.cos(t), np.sin(t)
+    ia = {'x': 0, 'y': 1, 'z': 2}[axe]; u, v = [i for i in range(3) if i != ia]
+    M = np.eye(3); M[u, u] = co; M[u, v] = si; M[v, u] = -si; M[v, v] = co   # coordonnee d'entree = c + M (x - c)
+    off = c - M @ np.full(3, c)
+    return np.stack([affine_transform(f[i].astype(np.float64), M, offset=off, order=3, mode='grid-wrap') for i in range(4)]).astype(np.float32)
+
+
+def construire(k1, h, direction, s, charge, rc, rot=None):
     N = k1.shape[1]
     k1 = k1.astype(np.float32)
     def deplace(f, sh):   # translation entiere de sh mailles le long de la direction
@@ -22,6 +34,7 @@ def construire(k1, h, direction, s, charge, rc):
     Bsrc = k1
     if charge == 'opp':
         Bsrc = np.ascontiguousarray(k1[:, :, :, ::-1]) if direction == 'z' else np.ascontiguousarray(k1[:, ::-1])
+    if rot: Bsrc = tourne(Bsrc, rot[0], rot[1])      # part253 : seul le noeud B est tourne
     A = deplace(k1, -s); B = deplace(Bsrc, +s)
     p = qprod(A, B)
     x1 = (np.arange(N) - N / 2 + 0.5) * h                       # meme grille que halo_relax (maille centree)
@@ -47,9 +60,10 @@ if __name__ == '__main__':
     ap.add_argument('--dir', choices=['z', 'x', 'diag'], required=True)
     ap.add_argument('--s', type=int, required=True); ap.add_argument('--charge', choices=['opp', 'same'], required=True)
     ap.add_argument('--rc', type=float, default=5.0); ap.add_argument('--tag', required=True)
+    ap.add_argument('--rot-axis', default='x', choices=['x', 'y', 'z']); ap.add_argument('--rot-deg', type=float, default=0.0)
     a = ap.parse_args()
     k1 = np.load(a.noeud)
-    p, libre = construire(k1, a.h, a.dir, a.s, a.charge, a.rc)
+    p, libre = construire(k1, a.h, a.dir, a.s, a.charge, a.rc, (a.rot_axis, a.rot_deg) if a.rot_deg else None)
     d = (2 if a.dir != 'diag' else 2 * 2 ** 0.5) * a.s * a.h
     print('paire %s %s : s=%d mailles, separation d=%.2f, %d sites figes sur %d' % (a.dir, a.charge, a.s, d, int((libre == 0).sum()), libre.size))
     np.save('depart_%s.npy' % a.tag, p); np.save('libre_%s.npy' % a.tag, libre)
