@@ -24,7 +24,16 @@ def tourne(f, axe, deg):
     return np.stack([affine_transform(f[i].astype(np.float64), M, offset=off, order=3, mode='grid-wrap') for i in range(4)]).astype(np.float32)
 
 
-def construire(k1, h, direction, s, charge, rc, rot=None):
+def isorot(f, deg):
+    """isorotation de l'etat interne : phase e^{i alpha} sur Z2 = (f[2], f[3]) (Z1 = (f[0], f[1]), vide (1,0,0,0) invariant). Symetrie exacte de l'energie : U(1) qui fixe le vide."""
+    if deg == 0: return f
+    t = np.deg2rad(deg); c, s_ = np.cos(t), np.sin(t)
+    g = f.astype(np.float64).copy()
+    g[2] = c * f[2] - s_ * f[3]; g[3] = s_ * f[2] + c * f[3]
+    return g.astype(np.float32)
+
+
+def construire(k1, h, direction, s, charge, rc, rot=None, iso=0.0):
     N = k1.shape[1]
     k1 = k1.astype(np.float32)
     def deplace(f, sh):   # translation entiere de sh mailles le long de la direction
@@ -35,6 +44,7 @@ def construire(k1, h, direction, s, charge, rc, rot=None):
     if charge == 'opp':
         Bsrc = np.ascontiguousarray(k1[:, :, :, ::-1]) if direction == 'z' else np.ascontiguousarray(k1[:, ::-1])
     if rot: Bsrc = tourne(Bsrc, rot[0], rot[1])      # part253 : seul le noeud B est tourne
+    if iso: Bsrc = isorot(Bsrc, iso)                  # part257 : seul le noeud B subit l'isorotation
     A = deplace(k1, -s); B = deplace(Bsrc, +s)
     p = qprod(A, B)
     x1 = (np.arange(N) - N / 2 + 0.5) * h                       # meme grille que halo_relax (maille centree)
@@ -61,9 +71,10 @@ if __name__ == '__main__':
     ap.add_argument('--s', type=int, required=True); ap.add_argument('--charge', choices=['opp', 'same'], required=True)
     ap.add_argument('--rc', type=float, default=5.0); ap.add_argument('--tag', required=True)
     ap.add_argument('--rot-axis', default='x', choices=['x', 'y', 'z']); ap.add_argument('--rot-deg', type=float, default=0.0)
+    ap.add_argument('--iso-deg', type=float, default=0.0)
     a = ap.parse_args()
     k1 = np.load(a.noeud)
-    p, libre = construire(k1, a.h, a.dir, a.s, a.charge, a.rc, (a.rot_axis, a.rot_deg) if a.rot_deg else None)
+    p, libre = construire(k1, a.h, a.dir, a.s, a.charge, a.rc, (a.rot_axis, a.rot_deg) if a.rot_deg else None, a.iso_deg)
     d = (2 if a.dir != 'diag' else 2 * 2 ** 0.5) * a.s * a.h
     print('paire %s %s : s=%d mailles, separation d=%.2f, %d sites figes sur %d' % (a.dir, a.charge, a.s, d, int((libre == 0).sum()), libre.size))
     np.save('depart_%s.npy' % a.tag, p); np.save('libre_%s.npy' % a.tag, libre)
