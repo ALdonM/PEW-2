@@ -1,0 +1,73 @@
+masque : 258048 sites, dimension 1032192, N=128
+  matmat 6 colonnes, hvp cumules 6, t=82s
+  matmat 6 colonnes, hvp cumules 12, t=164s
+  matmat 6 colonnes, hvp cumules 18, t=247s
+  matmat 6 colonnes, hvp cumules 24, t=330s
+  matmat 6 colonnes, hvp cumules 30, t=412s
+  matmat 6 colonnes, hvp cumules 36, t=494s
+  matmat 6 colonnes, hvp cumules 42, t=577s
+  matmat 6 colonnes, hvp cumules 48, t=661s
+  matmat 6 colonnes, hvp cumules 54, t=744s
+  matmat 6 colonnes, hvp cumules 60, t=827s
+  matmat 6 colonnes, hvp cumules 66, t=911s
+  matmat 6 colonnes, hvp cumules 72, t=993s
+  matmat 6 colonnes, hvp cumules 78, t=1074s
+  matmat 6 colonnes, hvp cumules 84, t=1154s
+  matmat 6 colonnes, hvp cumules 90, t=1234s
+  matmat 6 colonnes, hvp cumules 96, t=1316s
+  matmat 6 colonnes, hvp cumules 102, t=1397s
+  matmat 6 colonnes, hvp cumules 108, t=1479s
+  matmat 6 colonnes, hvp cumules 114, t=1559s
+  matmat 6 colonnes, hvp cumules 120, t=1640s
+  matmat 6 colonnes, hvp cumules 126, t=1722s
+  matmat 6 colonnes, hvp cumules 132, t=1806s
+  matmat 6 colonnes, hvp cumules 138, t=1888s
+  matmat 6 colonnes, hvp cumules 144, t=1971s
+  matmat 6 colonnes, hvp cumules 150, t=2054s
+  matmat 6 colonnes, hvp cumules 156, t=2136s
+  matmat 6 colonnes, hvp cumules 162, t=2218s
+  matmat 6 colonnes, hvp cumules 168, t=2300s
+  matmat 6 colonnes, hvp cumules 174, t=2382s
+  matmat 6 colonnes, hvp cumules 180, t=2464s
+  matmat 6 colonnes, hvp cumules 186, t=2547s
+  matmat 6 colonnes, hvp cumules 192, t=2630s
+  matmat 6 colonnes, hvp cumules 198, t=2714s
+  matmat 6 colonnes, hvp cumules 204, t=2796s
+  matmat 6 colonnes, hvp cumules 210, t=2877s
+  matmat 6 colonnes, hvp cumules 216, t=2957s
+  matmat 6 colonnes, hvp cumules 222, t=3039s
+  matmat 6 colonnes, hvp cumules 228, t=3120s
+  matmat 6 colonnes, hvp cumules 234, t=3202s
+  matmat 6 colonnes, hvp cumules 240, t=3284s
+  matmat 6 colonnes, hvp cumules 246, t=3365s
+  matmat 6 colonnes, hvp cumules 252, t=3447s
+  matmat 6 colonnes, hvp cumules 258, t=3529s
+  matmat 6 colonnes, hvp cumules 264, t=3610s
+  matmat 6 colonnes, hvp cumules 270, t=3691s
+  matmat 6 colonnes, hvp cumules 276, t=3772s
+  matmat 6 colonnes, hvp cumules 282, t=3853s
+  matmat 6 colonnes, hvp cumules 288, t=3933s
+  matmat 6 colonnes, hvp cumules 294, t=4015s
+  matmat 6 colonnes, hvp cumules 300, t=4098s
+  matmat 6 colonnes, hvp cumules 306, t=4180s
+  matmat 6 colonnes, hvp cumules 312, t=4264s
+  matmat 6 colonnes, hvp cumules 318, t=4348s
+  matmat 6 colonnes, hvp cumules 324, t=4432s
+  matmat 6 colonnes, hvp cumules 330, t=4515s
+  matmat 6 colonnes, hvp cumules 336, t=4599s
+  matmat 6 colonnes, hvp cumules 342, t=4682s
+  matmat 6 colonnes, hvp cumules 348, t=4765s
+  matmat 6 colonnes, hvp cumules 354, t=4849s
+  matmat 6 colonnes, hvp cumules 360, t=4932s
+  matmat 6 colonnes, hvp cumules 366, t=5014s
+  matmat 6 colonnes, hvp cumules 372, t=5096s
+  matmat 6 colonnes, hvp cumules 378, t=5175s
+it 0  lambda : 0.12554 0.67215 0.68384 0.68743 0.69392 0.70216  residu moyen 9.04e-01
+it 10  lambda : 0.01411 0.02365 0.02533 0.02899 0.03374 0.04011  residu moyen 3.03e-01
+it 20  lambda : 0.00444 0.00779 0.00834 0.01199 0.01321 0.01568  residu moyen 1.47e-01
+it 30  lambda : 0.00204 0.00374 0.00486 0.00706 0.00750 0.00819  residu moyen 9.40e-02
+it 40  lambda : 0.00162 0.00252 0.00306 0.00414 0.00485 0.00570  residu moyen 5.12e-02
+it 50  lambda : 0.00139 0.00198 0.00266 0.00334 0.00433 0.00451  residu moyen 3.62e-02
+it 60  lambda : 0.00121 0.00182 0.00246 0.00310 0.00314 0.00420  residu moyen 2.67e-02
+it 62  lambda : 0.00120 0.00182 0.00244 0.00305 0.00310 0.00419  residu moyen 2.54e-02
+fin : 378 produits Hessien-vecteur, t=5175s, lambda finaux : [0.0011961192689298288, 0.0018158201326738295, 0.002440029125471969, 0.003047398023791395, 0.0031027389270274525, 0.004185470299484182]
