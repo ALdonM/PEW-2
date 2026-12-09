@@ -18,6 +18,7 @@ ap.add_argument("--d2", type=float, default=1e-3)
 ap.add_argument("--trap", default="")
 ap.add_argument("--eps0", type=float, default=1e-4)
 ap.add_argument("--ts", default="0,0.005,0.01,0.02,0.05,0.1,0.2,0.3,0.5,0.7,1.0")
+ap.add_argument("--dref", default="", help="si donne : d = fin - dref (au lieu de fin - depart) ; le Hessien et le profil restent ceux de depart (ex. depart = col raffine, dref = col non raffine ou part la relaxation)")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
 jax.config.update("jax_enable_x64", True)
@@ -44,7 +45,7 @@ res = dict(depart=a.depart, E0=E0, g_rms=float(np.sqrt(np.mean(G(P0) ** 2))), ca
 print("depart %s : E=%.6f |g|rms=%.2e" % (a.depart, E0, res["g_rms"]), flush=True)
 for f in a.fins:
     P1 = np.load(f).astype(np.float64)
-    d = P1 - P0
+    d = P1 - (np.load(a.dref).astype(np.float64) if a.dref else P0)
     nd = np.linalg.norm(d)
     eps = a.eps0 / nd
     Hd = (G(P0 + eps * d) - G(P0 - eps * d)) / (2 * eps)

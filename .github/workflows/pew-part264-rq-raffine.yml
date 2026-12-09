@@ -1,0 +1,181 @@
+name: PEW part264 RQ sur etats raffines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  rcol5:
+    name: part264 rcol5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: pair253_r0_A
+          run-id: 47873498593
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_ncol
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python perturbe.py depart/relaxe_r0.npy --mode bruit --amp 0.01 --env 24 --seed 5 --h 0.5 --out depart_x.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 100 --save 100000 --tmax 6000 --no-degree --out ex_100.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 300 --save 100000 --tmax 6000 --no-degree --out ex_300.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 1000 --save 100000 --tmax 9000 --no-degree --out ex_1000.npy && python rq_descente.py depart/raff_ncol.npy depart_x.npy ex_100.npy ex_300.npy ex_1000.npy --dref depart/relaxe_r0.npy --trap 12,0.01 --ts 0,0.1,0.3,0.5,1 --out rqraf_rcol5.json && python rq_descente.py depart/raff_ncol.npy depart_x.npy ex_100.npy ex_300.npy ex_1000.npy --trap 12,0.01 --ts 0,0.1,0.3,0.5,1 --out rqraf2_rcol5.json) 2>&1 | tee raf_rcol5.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res264_rcol5
+          path: |
+            numerical_minimization/protect3d_Z/rqraf_rcol5.json
+            numerical_minimization/protect3d_Z/rqraf2_rcol5.json
+            numerical_minimization/protect3d_Z/raf_rcol5.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part264/rcol5; cp rqraf_rcol5.json rqraf2_rcol5.json raf_rcol5.log ../../resultats/part264/rcol5/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part264/rcol5; git commit -q -m 'part264 rcol5' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  rcol6:
+    name: part264 rcol6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: pair253_r0_A
+          run-id: 47873498593
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_ncol
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python perturbe.py depart/relaxe_r0.npy --mode bruit --amp 0.01 --env 24 --seed 6 --h 0.5 --out depart_x.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 100 --save 100000 --tmax 6000 --no-degree --out ex_100.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 300 --save 100000 --tmax 6000 --no-degree --out ex_300.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 1000 --save 100000 --tmax 9000 --no-degree --out ex_1000.npy && python rq_descente.py depart/raff_ncol.npy depart_x.npy ex_100.npy ex_300.npy ex_1000.npy --dref depart/relaxe_r0.npy --trap 12,0.01 --ts 0,0.1,0.3,0.5,1 --out rqraf_rcol6.json && python rq_descente.py depart/raff_ncol.npy depart_x.npy ex_100.npy ex_300.npy ex_1000.npy --trap 12,0.01 --ts 0,0.1,0.3,0.5,1 --out rqraf2_rcol6.json) 2>&1 | tee raf_rcol6.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res264_rcol6
+          path: |
+            numerical_minimization/protect3d_Z/rqraf_rcol6.json
+            numerical_minimization/protect3d_Z/rqraf2_rcol6.json
+            numerical_minimization/protect3d_Z/raf_rcol6.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part264/rcol6; cp rqraf_rcol6.json rqraf2_rcol6.json raf_rcol6.log ../../resultats/part264/rcol6/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part264/rcol6; git commit -q -m 'part264 rcol6' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  rattr5:
+    name: part264 rattr5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: pair254_r0c_A
+          run-id: 48019290077
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_nattr
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python perturbe.py depart/relaxe_r0c.npy --mode bruit --amp 0.01 --env 24 --seed 5 --h 0.5 --out depart_x.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 100 --save 100000 --tmax 6000 --no-degree --out ex_100.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 300 --save 100000 --tmax 6000 --no-degree --out ex_300.npy && python halo_relax_pen2.py --in depart_x.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 1000 --save 100000 --tmax 9000 --no-degree --out ex_1000.npy && python rq_descente.py depart/raff_nattr.npy depart_x.npy ex_100.npy ex_300.npy ex_1000.npy --dref depart/relaxe_r0c.npy --trap 12,0.01 --ts 0,0.1,0.3,0.5,1 --out rqraf_rattr5.json && python rq_descente.py depart/raff_nattr.npy depart_x.npy ex_100.npy ex_300.npy ex_1000.npy --trap 12,0.01 --ts 0,0.1,0.3,0.5,1 --out rqraf2_rattr5.json) 2>&1 | tee raf_rattr5.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res264_rattr5
+          path: |
+            numerical_minimization/protect3d_Z/rqraf_rattr5.json
+            numerical_minimization/protect3d_Z/rqraf2_rattr5.json
+            numerical_minimization/protect3d_Z/raf_rattr5.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part264/rattr5; cp rqraf_rattr5.json rqraf2_rattr5.json raf_rattr5.log ../../resultats/part264/rattr5/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part264/rattr5; git commit -q -m 'part264 rattr5' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
