@@ -1,9 +1,9 @@
-"""part260 : plus petites valeurs propres du Hessien projete par LOBPCG preconditionne (alternative a Lanczos, dont les valeurs de Ritz convergent par le haut et lentement vers un quasi-continuum).
+"""part261 : plus petites valeurs propres du Hessien projete par LOBPCG preconditionne (alternative a Lanczos, dont les valeurs de Ritz convergent par le haut et lentement vers un quasi-continuum).
 Meme energie, meme masque, meme produit Hessien-vecteur (differences centrees du gradient exact, float64) que hessien.py.
 Preconditionneur : (K + s)^-1 avec K le Laplacien discret periodique de la boite (symbole sum_i (2-2cos(k_i h))/h^2, fois 2 h^3 : partie cinetique du Hessien), diagonal en Fourier, applique composante par composante, restreint au masque ; s = --shift (echelle des modes mous visee).
 Blocs de depart : vecteurs lisses aleatoires, plus (option --dir fichier.npy champ_fin) la direction de descente (fin - champ).
 Critere : residu ||H x - lambda x|| / ||x|| par vecteur, ecrit a chaque iteration. LOBPCG minimise le quotient de Rayleigh : les valeurs sont des bornes superieures des valeurs propres, mais leur residu est affiche et la convergence est beaucoup plus rapide que Lanczos nu.
-usage : python hessien_lobpcg.py champ.npy --trap 12,0.01 --k 6 --maxit 200 --tmax 15500 --out lob.json [--dir fin.npy]"""
+usage : python hessien_lobpcg.py champ.npy --trap 12,0.01 --k 6 --maxit 200 --tmax 17000 --out lob.json [--dir fin.npy]"""
 import argparse, json, time
 import numpy as np
 import jax, jax.numpy as jnp
@@ -22,8 +22,8 @@ ap.add_argument("--xmax", type=float, default=28.0)
 ap.add_argument("--ymax", type=float, default=12.0)
 ap.add_argument("--zmax", type=float, default=12.0)
 ap.add_argument("--k", type=int, default=6)
-ap.add_argument("--maxit", type=int, default=200)
-ap.add_argument("--tmax", type=float, default=15500.0)
+ap.add_argument("--maxit", type=int, default=60)
+ap.add_argument("--tmax", type=float, default=17000.0)
 ap.add_argument("--shift", type=float, default=0.05)
 ap.add_argument("--eps0", type=float, default=1e-4)
 ap.add_argument("--noprec", action="store_true")
@@ -76,8 +76,16 @@ def prec(v):
     return out[:, M].ravel()
 
 
-def mm(V):   # V (dim, k) -> (dim, k)
-    return np.stack([hvp(V[:, i]) for i in range(V.shape[1])], axis=1)
+class Stop(Exception):
+    pass
+
+
+def mm(V):   # V (dim, k) -> (dim, k) ; suivi en direct, arret propre a --tmax
+    if time.time() - t0 > a.tmax:
+        raise Stop()
+    out = np.stack([hvp(V[:, i]) for i in range(V.shape[1])], axis=1)
+    print("  matmat %d colonnes, hvp cumules %d, t=%.0fs" % (V.shape[1], nh[0], time.time() - t0), flush=True)
+    return out
 
 
 def pm(V):
@@ -93,27 +101,19 @@ while len(X) < a.k:
     X.append(w / np.linalg.norm(w))
 X = np.stack(X, axis=1)
 res = dict(champ=a.champ, dim=dim, k=a.k, shift=a.shift, dir=a.dir, iterations=[])
-state = dict(it=0)
-
-
-class Stop(Exception):
-    pass
-
-
-def cb(pr):
-    state["it"] += 1
-    lam = np.array(pr.lambdaVal) if hasattr(pr, "lambdaVal") else None
-    state["lam"] = lam
-    state["res"] = np.array(pr.residualNorms) if hasattr(pr, "residualNorms") else None
-
-
 # UN SEUL appel lobpcg (l'audit a montre que des paquets de 10 iterations peuvent rendre le point de depart a chaque fois : scipy renvoie l'iteree de plus petit residu moyen).
 # Le budget de temps est donc fixe par --maxit (~6 produits H.v par iteration, ~13 s chacun a N=128).
 import warnings
 warnings.filterwarnings("ignore")
 Aop = LinearOperator((dim, dim), matvec=lambda v: hvp(v), matmat=mm, dtype=np.float64)
 Mop = None if a.noprec else LinearOperator((dim, dim), matvec=prec, matmat=pm, dtype=np.float64)
-lam, Xc, lh, rh = lobpcg(Aop, X, M=Mop, largest=False, maxiter=a.maxit, tol=1e-30, retLambdaHistory=True, retResidualNormsHistory=True)
+try:
+    lam, Xc, lh, rh = lobpcg(Aop, X, M=Mop, largest=False, maxiter=a.maxit, tol=1e-30, retLambdaHistory=True, retResidualNormsHistory=True)
+except Stop:
+    res["arret_tmax"] = True; res["hvp"] = nh[0]; res["t"] = time.time() - t0
+    json.dump(res, open(a.out, "w"), indent=1)
+    print("ARRET a tmax sans resultat de valeurs propres (hvp %d)" % nh[0], flush=True)
+    raise SystemExit(0)
 order = np.argsort(lam)
 for it in range(len(lh)):
     l = np.sort(np.array(lh[it])); r = np.array(rh[it])

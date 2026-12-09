@@ -44,7 +44,7 @@ jobs:
           repository: ${{ github.repository }}
           path: numerical_minimization/protect3d_Z/depart
       - name: Calcul
-        run: python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 120 --shift 0.05 --dir depart/relaxe_r0c.npy --out lob_ocol.json | tee ocol.log
+        run: python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 60 --shift 0.05 --dir depart/relaxe_r0c.npy --out lob_ocol.json | tee ocol.log
       - name: Resultats en artefact
         if: always()
         uses: actions/upload-artifact@v4
@@ -100,7 +100,7 @@ jobs:
           repository: ${{ github.repository }}
           path: numerical_minimization/protect3d_Z/depart
       - name: Calcul
-        run: python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 120 --noprec --dir depart/relaxe_r0c.npy --out lob_ocolnp.json | tee ocolnp.log
+        run: python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 60 --noprec --dir depart/relaxe_r0c.npy --out lob_ocolnp.json | tee ocolnp.log
       - name: Resultats en artefact
         if: always()
         uses: actions/upload-artifact@v4
@@ -148,7 +148,7 @@ jobs:
           repository: ${{ github.repository }}
           path: numerical_minimization/protect3d_Z/depart
       - name: Calcul
-        run: python hessien_lobpcg.py depart/relaxe_r0c.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 120 --shift 0.05 --out lob_oattr.json | tee oattr.log
+        run: python hessien_lobpcg.py depart/relaxe_r0c.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 60 --shift 0.05 --out lob_oattr.json | tee oattr.log
       - name: Resultats en artefact
         if: always()
         uses: actions/upload-artifact@v4

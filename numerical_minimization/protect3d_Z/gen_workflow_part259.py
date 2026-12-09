@@ -36,7 +36,7 @@ J = [gjob(260, "lcol", dl("pair253_r0_A", R253), "python hessien.py depart/relax
 open(OUT + "pew-part260-lanczos-long.yml", "w").write(finish(head(260, "Lanczos long") + "".join(J), 260))
 
 # ---- part261
-J = [gjob(261, "ocol", dl("pair253_r0_A", R253) + dl("pair254_r0c_A", R254), "python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 120 --shift 0.05 --dir depart/relaxe_r0c.npy --out lob_ocol.json", ["lob_ocol.json"]),
-     gjob(261, "ocolnp", dl("pair253_r0_A", R253) + dl("pair254_r0c_A", R254), "python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 120 --noprec --dir depart/relaxe_r0c.npy --out lob_ocolnp.json", ["lob_ocolnp.json"]),
-     gjob(261, "oattr", dl("pair254_r0c_A", R254), "python hessien_lobpcg.py depart/relaxe_r0c.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 120 --shift 0.05 --out lob_oattr.json", ["lob_oattr.json"])]
+J = [gjob(261, "ocol", dl("pair253_r0_A", R253) + dl("pair254_r0c_A", R254), "python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 60 --shift 0.05 --dir depart/relaxe_r0c.npy --out lob_ocol.json", ["lob_ocol.json"]),
+     gjob(261, "ocolnp", dl("pair253_r0_A", R253) + dl("pair254_r0c_A", R254), "python hessien_lobpcg.py depart/relaxe_r0.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 60 --noprec --dir depart/relaxe_r0c.npy --out lob_ocolnp.json", ["lob_ocolnp.json"]),
+     gjob(261, "oattr", dl("pair254_r0c_A", R254), "python hessien_lobpcg.py depart/relaxe_r0c.npy --trap 12,0.01 --xmax 28 --ymax 12 --zmax 12 --k 6 --maxit 60 --shift 0.05 --out lob_oattr.json", ["lob_oattr.json"])]
 open(OUT + "pew-part261-lobpcg.yml", "w").write(finish(head(261, "LOBPCG preconditionne") + "".join(J), 261))
