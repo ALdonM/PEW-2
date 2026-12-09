@@ -26,6 +26,7 @@ ap.add_argument("--nev", type=int, default=12)
 ap.add_argument("--chk", type=int, default=25)
 ap.add_argument("--eps0", type=float, default=1e-4)
 ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--qdtype", default="float64", choices=["float64", "float32"], help="stockage de la base de Lanczos (float32 : moitie de memoire, reorthogonalisation a 1e-7)")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
 jax.config.update("jax_enable_x64", True)
@@ -85,15 +86,19 @@ print("controle symetrie |<u,Hv>-<v,Hu>|/somme = %.2e ; sensibilite eps (1e-4 vs
 res = dict(champ=a.champ, dim=dim, g_masque=float(np.sqrt(np.mean(g0[:, M] ** 2))), g_hors=float(np.sqrt(np.mean(g0[:, ~M] ** 2))), sym=float(sym), sens=float(sens), trap=a.trap, etapes=[])
 # Lanczos
 q = vect(); q /= np.linalg.norm(q)
-Q = np.zeros((a.m + 1, dim)); Q[0] = q
+Q = np.zeros((a.m + 1, dim), dtype=np.dtype(a.qdtype)); Q[0] = q
 al, be = [], []
 for j in range(a.m):
-    w = hvp(Q[j])
-    aj = float(Q[j] @ w); al.append(aj)
+    w = hvp(Q[j].astype(np.float64))
+    aj = float(Q[j].astype(np.float64) @ w); al.append(aj)
     w -= aj * Q[j]
-    if j > 0: w -= be[-1] * Q[j - 1]
+    if j > 0: w -= be[-1] * Q[j - 1].astype(np.float64)
     for _ in range(2):   # reorthogonalisation complete (deux passes)
-        w -= Q[:j + 1].T @ (Q[:j + 1] @ w)
+        if Q.dtype == np.float64:
+            w -= Q[:j + 1].T @ (Q[:j + 1] @ w)
+        else:   # base en float32 : produits en float32 (pas de copie float64 de la base), correction ajoutee en float64
+            c = Q[:j + 1] @ w.astype(np.float32)
+            w -= (c @ Q[:j + 1]).astype(np.float64)
     b = float(np.linalg.norm(w)); be.append(b)
     if b < 1e-12: print('Lanczos : sous-espace invariant atteint', flush=True); a.m = j + 1
     Q[j + 1] = w / max(b, 1e-300)
