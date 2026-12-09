@@ -1,0 +1,4 @@
+depart : |g|rms=1.157e-06 E=1797.066726
+pas 1 : |d|rms=1.268e-04  residu lineaire 5.80e-02  s=1  |g|rms 1.157e-06 -> 7.865e-08  accepte=True  hvp=121 t=1682s
+pas 2 : |d|rms=6.230e-04  residu lineaire 1.05e+00  s=0.0625  |g|rms 7.865e-08 -> 8.299e-08  accepte=False  hvp=242 t=3379s
+fin : |g|rms=7.865e-08 E=1797.066655
