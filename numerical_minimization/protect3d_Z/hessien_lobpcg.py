@@ -30,6 +30,8 @@ ap.add_argument("--noprec", action="store_true")
 ap.add_argument("--dir", default="")
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--savevec", default="")
+ap.add_argument("--transY", action="store_true", help="avec --symY : ajoute les translations en y et z (derivee spectrale de P)")
+ap.add_argument("--symY", action="store_true", help="contraintes : 4 modes de symetrie globale U(2) sur (Z1,Z2) (Y de lobpcg)")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
 jax.config.update("jax_enable_x64", True)
@@ -101,6 +103,25 @@ while len(X) < a.k:
     w = np.stack([gaussian_filter(rng.standard_normal((N, N, N)), 2.0, mode="wrap") for _ in range(4)])[:, M].ravel()
     X.append(w / np.linalg.norm(w))
 X = np.stack(X, axis=1)
+Y = None
+if a.symY:
+    p4 = P[:, M]   # (4, nsites)
+    gens = [np.stack([-p4[1], p4[0], -p4[3], p4[2]]),        # phase globale i(Z1,Z2)
+            np.stack([p4[2], p4[3], -p4[0], -p4[1]]),        # (Z2,-Z1)
+            np.stack([-p4[1], p4[0], p4[3], -p4[2]]),        # i diag(1,-1)
+            np.stack([-p4[3], p4[2], -p4[1], p4[0]])]        # i sigma_x
+    if a.transY:
+        kf = 2 * np.pi * np.fft.fftfreq(N, d=a.h)
+        for ax in (1, 2):   # axes spatiaux y, z (P[c] a pour axes x, y, z)
+            shp = [1, 1, 1]; shp[ax] = N
+            dP = np.stack([np.real(np.fft.ifft(1j * kf.reshape(shp) * np.fft.fft(P[c], axis=ax), axis=ax)) for c in range(4)])
+            gens.append(dP[:, M])
+    Y = np.stack([g.reshape(4, -1).ravel() if g.ndim == 2 else g.ravel() for g in gens], axis=1)
+    del gens
+    Y, _ = np.linalg.qr(Y)
+    for j in range(Y.shape[1]):
+        hy = hvp(Y[:, j])
+        print("contrainte %d : ||H y|| = %.3e , y.Hy = %.3e" % (j, np.linalg.norm(hy), float(Y[:, j] @ hy)), flush=True)
 res = dict(champ=a.champ, dim=dim, k=a.k, shift=a.shift, dir=a.dir, iterations=[])
 # UN SEUL appel lobpcg (l'audit a montre que des paquets de 10 iterations peuvent rendre le point de depart a chaque fois : scipy renvoie l'iteree de plus petit residu moyen).
 # Le budget de temps est donc fixe par --maxit (~6 produits H.v par iteration, ~13 s chacun a N=128).
@@ -109,7 +130,7 @@ warnings.filterwarnings("ignore")
 Aop = LinearOperator((dim, dim), matvec=lambda v: hvp(v), matmat=mm, dtype=np.float64)
 Mop = None if a.noprec else LinearOperator((dim, dim), matvec=prec, matmat=pm, dtype=np.float64)
 try:
-    lam, Xc, lh, rh = lobpcg(Aop, X, M=Mop, largest=False, maxiter=a.maxit, tol=1e-30, retLambdaHistory=True, retResidualNormsHistory=True)
+    lam, Xc, lh, rh = lobpcg(Aop, X, Y=Y, M=Mop, largest=False, maxiter=a.maxit, tol=1e-30, retLambdaHistory=True, retResidualNormsHistory=True)
 except Stop:
     res["arret_tmax"] = True; res["hvp"] = nh[0]; res["t"] = time.time() - t0
     json.dump(res, open(a.out, "w"), indent=1)
