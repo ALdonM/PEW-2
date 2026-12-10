@@ -29,6 +29,7 @@ ap.add_argument("--eps0", type=float, default=1e-4)
 ap.add_argument("--noprec", action="store_true")
 ap.add_argument("--dir", default="")
 ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--savevec", default="")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
 jax.config.update("jax_enable_x64", True)
@@ -115,6 +116,8 @@ except Stop:
     print("ARRET a tmax sans resultat de valeurs propres (hvp %d)" % nh[0], flush=True)
     raise SystemExit(0)
 order = np.argsort(lam)
+if a.savevec:
+    np.save(a.savevec, Xc[:, order].astype(np.float32))
 for it in range(len(lh)):
     l = np.sort(np.array(lh[it])); r = np.array(rh[it])
     res["iterations"].append(dict(it=it, lam=[float(x) for x in l], residu=[float(x) for x in r]))
