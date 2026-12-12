@@ -30,6 +30,10 @@ ap.add_argument("--noprec", action="store_true")
 ap.add_argument("--dir", default="")
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--savevec", default="")
+ap.add_argument("--x0", default="", help="fichier .npy (dim, K) float32 : vecteurs de depart (colonnes --x0cols)")
+ap.add_argument("--x0cols", default="")
+ap.add_argument("--yvec", default="", help="fichier .npy (dim, K) : vecteurs a deflater (colonnes --ycols), ajoutes aux contraintes Y")
+ap.add_argument("--ycols", default="")
 ap.add_argument("--transY", action="store_true", help="avec --symY : ajoute les translations en y et z (derivee spectrale de P)")
 ap.add_argument("--symY", action="store_true", help="contraintes : 4 modes de symetrie globale U(2) sur (Z1,Z2) (Y de lobpcg)")
 ap.add_argument("--out", required=True)
@@ -99,6 +103,10 @@ rng = np.random.default_rng(a.seed)
 X = []
 if a.dir:
     d = (np.load(a.dir).astype(np.float64) - P)[:, M].ravel(); X.append(d / np.linalg.norm(d))
+if a.x0:
+    V0 = np.load(a.x0, mmap_mode="r")
+    for c in a.x0cols.split(","):
+        v = np.array(V0[:, int(c)], dtype=np.float64); X.append(v / np.linalg.norm(v))
 while len(X) < a.k:
     w = np.stack([gaussian_filter(rng.standard_normal((N, N, N)), 2.0, mode="wrap") for _ in range(4)])[:, M].ravel()
     X.append(w / np.linalg.norm(w))
@@ -118,6 +126,11 @@ if a.symY:
             gens.append(dP[:, M])
     Y = np.stack([g.reshape(4, -1).ravel() if g.ndim == 2 else g.ravel() for g in gens], axis=1)
     del gens
+if a.yvec:
+    V1 = np.load(a.yvec, mmap_mode="r")
+    Yv = np.stack([np.array(V1[:, int(c)], dtype=np.float64) for c in a.ycols.split(",")], axis=1)
+    Y = Yv if Y is None else np.concatenate([Y, Yv], axis=1)
+if Y is not None:
     Y, _ = np.linalg.qr(Y)
     for j in range(Y.shape[1]):
         hy = hvp(Y[:, j])

@@ -42,6 +42,13 @@ kf = 2 * np.pi * np.fft.fftfreq(N, d=a.h)
 for ax in (1, 2):
     shp = [1, 1, 1]; shp[ax] = N
     gens.append(np.stack([np.real(np.fft.ifft(1j * kf.reshape(shp) * np.fft.fft(P[c], axis=ax), axis=ax)) for c in range(4)]).reshape(4, -1))
+xc = (np.arange(N) - N / 2 + 0.5) * a.h
+dxP = np.stack([np.real(np.fft.ifft(1j * kf.reshape(N, 1, 1) * np.fft.fft(P[c], axis=0), axis=0)) for c in range(4)])
+dyP = np.stack([np.real(np.fft.ifft(1j * kf.reshape(1, N, 1) * np.fft.fft(P[c], axis=1), axis=1)) for c in range(4)])
+dzP = np.stack([np.real(np.fft.ifft(1j * kf.reshape(1, 1, N) * np.fft.fft(P[c], axis=2), axis=2)) for c in range(4)])
+LxP = (xc.reshape(1, N, 1) * dzP - xc.reshape(1, 1, N) * dyP)   # y d_z - z d_y
+ex = {"dx": dxP, "Lx": LxP}
+exn = {k: v.ravel() / np.linalg.norm(v) for k, v in ex.items()}
 Ysym, _ = np.linalg.qr(np.stack([g.ravel() for g in gens], axis=1))
 out = dict(champ=a.champ, vec=a.vec, vecteurs=[])
 vs = []
@@ -57,7 +64,8 @@ for j in range(V.shape[1]):
              profil_x_tranches_de_4=prof, centre_de_masse_abs_xyz=cm,
              cos_avec_d=(float((v * d).sum()) if d is not None else None),
              ipr=float((w ** 2).sum() / w.sum() ** 2),
-             proj2_sur_sym_U2_et_transl_yz=float(((Ysym.T @ v.ravel()) ** 2).sum()), proj2_sur_U2=float(((Ysym[:, :4].T @ v.ravel()) ** 2).sum()))
+             proj2_sur_sym_U2_et_transl_yz=float(((Ysym.T @ v.ravel()) ** 2).sum()), proj2_sur_U2=float(((Ysym[:, :4].T @ v.ravel()) ** 2).sum()),
+             cos_dx_P=float(exn['dx'] @ v.ravel()), cos_Lx_P=float(exn['Lx'] @ v.ravel()), cos_dxP_Lx_entre_eux=float(exn['dx'] @ exn['Lx']))
     out["vecteurs"].append(r)
     print(json.dumps(r), flush=True)
 out["cos_entre_vecteurs"] = [[float((vs[i] * vs[j]).sum()) for j in range(len(vs))] for i in range(len(vs))]
