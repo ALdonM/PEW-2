@@ -1,0 +1,76 @@
+name: PEW part274 comparaison des champs finaux a l attractif modulo symetries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  cmp:
+    name: part274 cmp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_nattr
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res273_c1p
+          run-id: 49006419277
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res273_c1m
+          run-id: 49006419277
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python compare_champs.py depart/raff_nattr.npy depart/rel2_c1p.npy --out cmp_p_att.json; python compare_champs.py depart/raff_nattr.npy depart/rel2_c1m.npy --out cmp_m_att.json; python compare_champs.py depart/rel2_c1p.npy depart/rel2_c1m.npy --out cmp_p_m.json) 2>&1 | tee cmp.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res274_cmp
+          path: |
+            numerical_minimization/protect3d_Z/cmp_p_att.json
+            numerical_minimization/protect3d_Z/cmp_m_att.json
+            numerical_minimization/protect3d_Z/cmp_p_m.json
+            numerical_minimization/protect3d_Z/cmp.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part274/cmp; cp cmp_p_att.json cmp_m_att.json cmp_p_m.json cmp.log ../../resultats/part274/cmp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part274/cmp; git commit -q -m 'part274 cmp' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
