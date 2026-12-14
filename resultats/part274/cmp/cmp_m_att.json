@@ -1,0 +1,164 @@
+{
+ "A": "depart/raff_nattr.npy",
+ "B": "depart/rel2_c1m.npy",
+ "norme_A": 1441.0080085679397,
+ "norme_B": 1441.0084154818041,
+ "dist_rel_sans_symetrie": 0.333937026396202,
+ "meilleure_op": {
+  "fx": false,
+  "rot90": 3,
+  "fy": false,
+  "shift": [
+   0,
+   1,
+   2
+  ],
+  "signe_shift": 1,
+  "U": [
+   [
+    0.9989486781108293,
+    0.0010092036526441165
+   ],
+   [
+    -0.04219173387058357,
+    -0.017899094994116356
+   ],
+   [
+    0.018359180264465178,
+    0.04199357699257618
+   ],
+   [
+    0.011927624063939657,
+    0.9988779764193297
+   ]
+  ]
+ },
+ "dist_rel_formule": 0.018764723913198306,
+ "dist_rel_explicite": 0.018764723913208527,
+ "dist_rel_coeur": 0.06907983011265892,
+ "sites_coeur": 1043087,
+ "dist_max_site": 0.151883918212379,
+ "rho_min_A": 0.7156304147414618,
+ "rho_min_B": 0.7149092954797975,
+ "toutes_ops_dist_rel": [
+  {
+   "fx": false,
+   "rot90": 3,
+   "fy": false,
+   "shift": [
+    0,
+    1,
+    2
+   ],
+   "dist_rel": 0.018764723913198306,
+   "shift_x_libre": [
+    0,
+    1,
+    2
+   ],
+   "dist_rel_x_libre": 0.018764723913198306
+  },
+  {
+   "fx": true,
+   "rot90": 3,
+   "fy": true,
+   "shift": [
+    0,
+    1,
+    0
+   ],
+   "dist_rel": 0.035613172223121235,
+   "shift_x_libre": [
+    0,
+    1,
+    0
+   ],
+   "dist_rel_x_libre": 0.035613172223121235
+  },
+  {
+   "fx": true,
+   "rot90": 3,
+   "fy": false,
+   "shift": [
+    0,
+    1,
+    2
+   ],
+   "dist_rel": 0.18242029345597754,
+   "shift_x_libre": [
+    0,
+    1,
+    2
+   ],
+   "dist_rel_x_libre": 0.18242029345597754
+  },
+  {
+   "fx": false,
+   "rot90": 3,
+   "fy": true,
+   "shift": [
+    0,
+    1,
+    0
+   ],
+   "dist_rel": 0.1835467055027098,
+   "shift_x_libre": [
+    0,
+    1,
+    0
+   ],
+   "dist_rel_x_libre": 0.1835467055027098
+  },
+  {
+   "fx": true,
+   "rot90": 0,
+   "fy": true,
+   "shift": [
+    0,
+    2,
+    1
+   ],
+   "dist_rel": 0.23017569434584176,
+   "shift_x_libre": [
+    126,
+    2,
+    1
+   ],
+   "dist_rel_x_libre": 0.22860965953233725
+  },
+  {
+   "fx": false,
+   "rot90": 0,
+   "fy": true,
+   "shift": [
+    0,
+    2,
+    1
+   ],
+   "dist_rel": 0.23933762725244329,
+   "shift_x_libre": [
+    0,
+    2,
+    1
+   ],
+   "dist_rel_x_libre": 0.23933762725244329
+  }
+ ],
+ "diagnostic_x_libre_min": {
+  "fx": false,
+  "rot90": 3,
+  "fy": false,
+  "shift": [
+   0,
+   1,
+   2
+  ],
+  "dist_rel": 0.018764723913198306,
+  "shift_x_libre": [
+   0,
+   1,
+   2
+  ],
+  "dist_rel_x_libre": 0.018764723913198306
+ }
+}

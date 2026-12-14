@@ -1,0 +1,183 @@
+{
+ "A": "depart/raff_nattr.npy",
+ "B": "depart/rel2_c1p.npy",
+ "norme_A": 1441.0080085679397,
+ "norme_B": 1441.0092630221607,
+ "dist_rel_sans_symetrie": 0.340414632901041,
+ "meilleure_op": {
+  "fx": false,
+  "rot90": 3,
+  "fy": false,
+  "shift": [
+   0,
+   1,
+   0
+  ],
+  "signe_shift": 1,
+  "U": [
+   [
+    0.9991673548682128,
+    0.0022741502432376288
+   ],
+   [
+    0.03634762345212768,
+    0.018392266736661
+   ],
+   [
+    0.019949937507897322,
+    0.03551654825234486
+   ],
+   [
+    -0.04556599200311293,
+    -0.9981304098996493
+   ]
+  ]
+ },
+ "dist_rel_formule": 0.03825445412546034,
+ "dist_rel_explicite": 0.03825445412545671,
+ "dist_rel_coeur": 0.13994785130655865,
+ "sites_coeur": 1043087,
+ "dist_max_site": 0.2571470476824214,
+ "rho_min_A": 0.7156304147414618,
+ "rho_min_B": 0.71458659245001,
+ "diagnostic_x_libre_min": {
+  "fx": false,
+  "rot90": 3,
+  "fy": false,
+  "shift": [
+   0,
+   1,
+   0
+  ],
+  "dist_rel": 0.03825445412546034,
+  "shift_x_libre": [
+   0,
+   1,
+   0
+  ],
+  "dist_rel_x_libre": 0.03825445412546034
+ }
+}
+six meilleures operations : [(False, 3, False, [0, 1, 0], 0.03825), (True, 3, True, [0, 1, 1], 0.05553), (True, 3, False, [0, 1, 0], 0.18376), (False, 3, True, [0, 1, 1], 0.18573), (True, 0, True, [0, 1, 1], 0.2155), (False, 2, False, [0, 1, 1], 0.22821)]
+{
+ "A": "depart/raff_nattr.npy",
+ "B": "depart/rel2_c1m.npy",
+ "norme_A": 1441.0080085679397,
+ "norme_B": 1441.0084154818041,
+ "dist_rel_sans_symetrie": 0.333937026396202,
+ "meilleure_op": {
+  "fx": false,
+  "rot90": 3,
+  "fy": false,
+  "shift": [
+   0,
+   1,
+   2
+  ],
+  "signe_shift": 1,
+  "U": [
+   [
+    0.9989486781108293,
+    0.0010092036526441165
+   ],
+   [
+    -0.04219173387058357,
+    -0.017899094994116356
+   ],
+   [
+    0.018359180264465178,
+    0.04199357699257618
+   ],
+   [
+    0.011927624063939657,
+    0.9988779764193297
+   ]
+  ]
+ },
+ "dist_rel_formule": 0.018764723913198306,
+ "dist_rel_explicite": 0.018764723913208527,
+ "dist_rel_coeur": 0.06907983011265892,
+ "sites_coeur": 1043087,
+ "dist_max_site": 0.151883918212379,
+ "rho_min_A": 0.7156304147414618,
+ "rho_min_B": 0.7149092954797975,
+ "diagnostic_x_libre_min": {
+  "fx": false,
+  "rot90": 3,
+  "fy": false,
+  "shift": [
+   0,
+   1,
+   2
+  ],
+  "dist_rel": 0.018764723913198306,
+  "shift_x_libre": [
+   0,
+   1,
+   2
+  ],
+  "dist_rel_x_libre": 0.018764723913198306
+ }
+}
+six meilleures operations : [(False, 3, False, [0, 1, 2], 0.01876), (True, 3, True, [0, 1, 0], 0.03561), (True, 3, False, [0, 1, 2], 0.18242), (False, 3, True, [0, 1, 0], 0.18355), (True, 0, True, [0, 2, 1], 0.23018), (False, 0, True, [0, 2, 1], 0.23934)]
+{
+ "A": "depart/rel2_c1p.npy",
+ "B": "depart/rel2_c1m.npy",
+ "norme_A": 1441.0092630221607,
+ "norme_B": 1441.0084154818041,
+ "dist_rel_sans_symetrie": 0.4330164595956714,
+ "meilleure_op": {
+  "fx": false,
+  "rot90": 0,
+  "fy": false,
+  "shift": [
+   0,
+   127,
+   0
+  ],
+  "signe_shift": 1,
+  "U": [
+   [
+    0.9999755918484129,
+    -0.0009636437991009348
+   ],
+   [
+    -0.006703597443571228,
+    0.0017172301412897374
+   ],
+   [
+    -0.006642295384373035,
+    -0.0019408786851180004
+   ],
+   [
+    -0.9993818236521279,
+    -0.03446858650571893
+   ]
+  ]
+ },
+ "dist_rel_formule": 0.020408317987575607,
+ "dist_rel_explicite": 0.020408317987566576,
+ "dist_rel_coeur": 0.07530883467762317,
+ "sites_coeur": 944367,
+ "dist_max_site": 0.11240996675316911,
+ "rho_min_A": 0.71458659245001,
+ "rho_min_B": 0.7149092954797975,
+ "diagnostic_x_libre_min": {
+  "fx": false,
+  "rot90": 0,
+  "fy": false,
+  "shift": [
+   0,
+   127,
+   0
+  ],
+  "dist_rel": 0.020408317987575607,
+  "shift_x_libre": [
+   0,
+   127,
+   0
+  ],
+  "dist_rel_x_libre": 0.020408317987575607
+ }
+}
+six meilleures operations : [(False, 0, False, [0, 127, 0], 0.02041), (True, 0, True, [0, 0, 0], 0.07179), (True, 0, False, [0, 127, 0], 0.18249), (False, 0, True, [0, 0, 0], 0.18824), (True, 1, True, [0, 0, 1], 0.20267), (False, 1, True, [0, 0, 1], 0.22753)]
