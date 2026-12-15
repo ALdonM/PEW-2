@@ -1,0 +1,209 @@
+name: PEW part277 alignement fin rotation autour de x puis relaxation, sixieme mode du col cible
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  rp:
+    name: part277 rp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_nattr
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res276_c2p
+          run-id: 49414558678
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python rot_fit.py depart/raff_nattr.npy depart/rel3_c2p.npy --out fit_p.json --save rotal_p.npy --alpha0 0.175 --maxfev 70 && python halo_relax_pen2.py --in rotal_p.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 1500 --save 100000 --tmax 15000 --no-degree --out rel4_p.npy && python compare_champs.py depart/raff_nattr.npy rel4_p.npy --out cmp_p.json) 2>&1 | tee rp.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res277_rp
+          path: |
+            numerical_minimization/protect3d_Z/fit_p.json
+            numerical_minimization/protect3d_Z/cmp_p.json
+            numerical_minimization/protect3d_Z/rel4_p.npy
+            numerical_minimization/protect3d_Z/rotal_p.npy
+            numerical_minimization/protect3d_Z/rp.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part277/rp; cp fit_p.json cmp_p.json rp.log ../../resultats/part277/rp/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part277/rp; git commit -q -m 'part277 rp' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  rm:
+    name: part277 rm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_nattr
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res276_c2m
+          run-id: 49414558678
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python rot_fit.py depart/raff_nattr.npy depart/rel3_c2m.npy --out fit_m.json --save rotal_m.npy --alpha0 0.085 --maxfev 70 && python halo_relax_pen2.py --in rotal_m.npy --N 128 --h 0.5 --mu 0.375 --e0 0.25 --d2 1e-3 --nu 0 --trap 12,0.01 --maxit 1500 --save 100000 --tmax 15000 --no-degree --out rel4_m.npy && python compare_champs.py depart/raff_nattr.npy rel4_m.npy --out cmp_m.json) 2>&1 | tee rm.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res277_rm
+          path: |
+            numerical_minimization/protect3d_Z/fit_m.json
+            numerical_minimization/protect3d_Z/cmp_m.json
+            numerical_minimization/protect3d_Z/rel4_m.npy
+            numerical_minimization/protect3d_Z/rotal_m.npy
+            numerical_minimization/protect3d_Z/rm.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part277/rm; cp fit_m.json cmp_m.json rm.log ../../resultats/part277/rm/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part277/rm; git commit -q -m 'part277 rm' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  m7:
+    name: part277 m7
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res263_ncol
+          run-id: 48346054230
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res269_cb
+          run-id: 48624775206
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res271_m4
+          run-id: 48984498258
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res275_m45
+          run-id: 49248487545
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res267_xm5
+          run-id: 48584942925
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python -c "import numpy as np; a=np.load('depart/vec_cb.npy',mmap_mode='r'); b=np.load('depart/vec_m4.npy',mmap_mode='r'); c=np.load('depart/vec_m45.npy',mmap_mode='r'); np.save('defl5.npy',np.stack([a[:,0],a[:,1],b[:,0],c[:,0],c[:,1]],axis=1).astype(np.float32))" && python hessien_lobpcg.py depart/raff_ncol.npy --trap 12,0.01 --xmax 100 --ymax 100 --zmax 100 --k 4 --shift 0.005 --maxit 180 --tmax 19500 --symY --transY --yvec defl5.npy --ycols 0,1,2,3,4 --dir depart/ex_690.npy --seed 11 --savevec vec_m7.npy --out lob_m7.json) 2>&1 | tee m7.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res277_m7
+          path: |
+            numerical_minimization/protect3d_Z/lob_m7.json
+            numerical_minimization/protect3d_Z/vec_m7.npy
+            numerical_minimization/protect3d_Z/m7.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part277/m7; cp lob_m7.json m7.log ../../resultats/part277/m7/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part277/m7; git commit -q -m 'part277 m7' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
