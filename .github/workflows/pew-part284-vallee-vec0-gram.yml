@@ -1,0 +1,88 @@
+name: PEW part284 vallee le long de vec0 puis Gram au point critique
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  vl:
+    name: part284 vl
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res270_atc
+          run-id: 48647993436
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res279_a1
+          run-id: 49759242036
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res283_sh
+          run-id: 50129589226
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (cp depart/relax283.npy cur.npy && python uHu.py cur.npy depart/vec_atc.npy 0 t1.txt --trap 12,0.01 --fac 0.7 && python make_shift.py cur.npy depart/vec_atc.npy 0 $(cat t1.txt) sh1.npy && python make_sym.py sh1.npy sym1.npy && python make_proj.py sym1.npy depart/vec_atc.npy 0 proj1.npy && python newton_raffine3.py sh1.npy --trap 12,0.01 --proj proj1.npy --nstep 2 --miniter 100 --rtol 1e-6 --nback 6 --tmax 4000 --out cur1.npy --json nw1.json && cp cur1.npy cur.npy && python uHu.py cur.npy depart/vec_atc.npy 0 t2.txt --trap 12,0.01 --fac 0.7 && python make_shift.py cur.npy depart/vec_atc.npy 0 $(cat t2.txt) sh2.npy && python make_sym.py sh2.npy sym2.npy && python make_proj.py sym2.npy depart/vec_atc.npy 0 proj2.npy && python newton_raffine3.py sh2.npy --trap 12,0.01 --proj proj2.npy --nstep 2 --miniter 100 --rtol 1e-6 --nback 6 --tmax 4000 --out cur2.npy --json nw2.json && cp cur2.npy cur.npy && python uHu.py cur.npy depart/vec_atc.npy 0 t3.txt --trap 12,0.01 --fac 0.7 && python make_shift.py cur.npy depart/vec_atc.npy 0 $(cat t3.txt) sh3.npy && python make_sym.py sh3.npy sym3.npy && python make_proj.py sym3.npy depart/vec_atc.npy 0 proj3.npy && python newton_raffine3.py sh3.npy --trap 12,0.01 --proj proj3.npy --nstep 2 --miniter 100 --rtol 1e-6 --nback 6 --tmax 4000 --out cur3.npy --json nw3.json && cp cur3.npy cur.npy && python uHu.py cur.npy depart/vec_atc.npy 0 t4.txt --trap 12,0.01 --fac 0.7 && python make_shift.py cur.npy depart/vec_atc.npy 0 $(cat t4.txt) sh4.npy && python make_sym.py sh4.npy sym4.npy && python make_proj.py sym4.npy depart/vec_atc.npy 0 proj4.npy && python newton_raffine3.py sh4.npy --trap 12,0.01 --proj proj4.npy --nstep 2 --miniter 100 --rtol 1e-6 --nback 6 --tmax 4000 --out cur4.npy --json nw4.json && cp cur4.npy cur.npy && python uHu.py cur.npy depart/vec_atc.npy 0 tfin.txt --trap 12,0.01 --fac 0.7 && python diag_g.py cur.npy --trap 12,0.01 --vec depart/vec_atc.npy:0 --out diag284.json && cp cur.npy relax284.npy && python make_sym.py cur.npy symf.npy && python make_defl_att.py cur.npy depart/vec_atc.npy defl_att.npy && python gram_cert.py cur.npy --trap 12,0.01 --sel symf.npy:0,1,2,3,4,5 --sel defl_att.npy:0,1 --sel depart/vec_a1.npy:0,1,2,3,4 --out gram284.json && python gram_post.py gram284.json post284.json && python profil_grad.py cur.npy --trap 12,0.01 --dir depart/vec_atc.npy:0 --ts 0.1,0.3,1,3 --out prof284.json) 2>&1 | tee vl.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res284_vl
+          path: |
+            numerical_minimization/protect3d_Z/relax284.npy
+            numerical_minimization/protect3d_Z/cur.npy
+            numerical_minimization/protect3d_Z/diag284.json
+            numerical_minimization/protect3d_Z/gram284.json
+            numerical_minimization/protect3d_Z/post284.json
+            numerical_minimization/protect3d_Z/prof284.json
+            numerical_minimization/protect3d_Z/tfin.txt.json
+            numerical_minimization/protect3d_Z/nw1.json
+            numerical_minimization/protect3d_Z/nw2.json
+            numerical_minimization/protect3d_Z/nw3.json
+            numerical_minimization/protect3d_Z/nw4.json
+            numerical_minimization/protect3d_Z/t1.txt.json
+            numerical_minimization/protect3d_Z/t2.txt.json
+            numerical_minimization/protect3d_Z/t3.txt.json
+            numerical_minimization/protect3d_Z/t4.txt.json
+            numerical_minimization/protect3d_Z/vl.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part284/vl; cp diag284.json gram284.json post284.json prof284.json tfin.txt.json nw1.json nw2.json nw3.json nw4.json t1.txt.json t2.txt.json t3.txt.json t4.txt.json vl.log ../../resultats/part284/vl/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part284/vl; git commit -q -m 'part284 vl' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
