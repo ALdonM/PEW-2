@@ -1,0 +1,205 @@
+name: PEW part286 certification de l attractif relaxe Hessien deflate trois departs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  b1:
+    name: part286 b1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res285_sj
+          run-id: 50536593387
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res270_atc
+          run-id: 48647993436
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res279_a1
+          run-id: 49759242036
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python make_defl_att.py depart/relax285.npy depart/vec_atc.npy defl_att.npy && python hessien_lobpcg.py depart/relax285.npy --trap 12,0.01 --xmax 100 --ymax 100 --zmax 100 --k 5 --shift 0.005 --maxit 190 --tmax 19500 --symY --transY --yvec defl_att.npy --ycols 0,1 --seed 31  --savevec vec_b1.npy --out lob_b1.json) 2>&1 | tee b1.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res286_b1
+          path: |
+            numerical_minimization/protect3d_Z/lob_b1.json
+            numerical_minimization/protect3d_Z/vec_b1.npy
+            numerical_minimization/protect3d_Z/b1.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part286/b1; cp lob_b1.json b1.log ../../resultats/part286/b1/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part286/b1; git commit -q -m 'part286 b1' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  b2:
+    name: part286 b2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res285_sj
+          run-id: 50536593387
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res270_atc
+          run-id: 48647993436
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res279_a1
+          run-id: 49759242036
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python make_defl_att.py depart/relax285.npy depart/vec_atc.npy defl_att.npy && python hessien_lobpcg.py depart/relax285.npy --trap 12,0.01 --xmax 100 --ymax 100 --zmax 100 --k 5 --shift 0.005 --maxit 190 --tmax 19500 --symY --transY --yvec defl_att.npy --ycols 0,1 --seed 32  --savevec vec_b2.npy --out lob_b2.json) 2>&1 | tee b2.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res286_b2
+          path: |
+            numerical_minimization/protect3d_Z/lob_b2.json
+            numerical_minimization/protect3d_Z/vec_b2.npy
+            numerical_minimization/protect3d_Z/b2.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part286/b2; cp lob_b2.json b2.log ../../resultats/part286/b2/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part286/b2; git commit -q -m 'part286 b2' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
+  b3:
+    name: part286 b3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    defaults:
+      run:
+        shell: bash
+        working-directory: numerical_minimization/protect3d_Z
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: numerical_minimization/protect3d_Z/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt "scipy>=1.15"
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res285_sj
+          run-id: 50536593387
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res270_atc
+          run-id: 48647993436
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Champ de depart
+        uses: actions/download-artifact@v4
+        with:
+          name: res279_a1
+          run-id: 49759242036
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: numerical_minimization/protect3d_Z/depart
+      - name: Calcul
+        run: (python make_defl_att.py depart/relax285.npy depart/vec_atc.npy defl_att.npy && python hessien_lobpcg.py depart/relax285.npy --trap 12,0.01 --xmax 100 --ymax 100 --zmax 100 --k 5 --shift 0.005 --maxit 190 --tmax 19500 --symY --transY --yvec defl_att.npy --ycols 0,1 --seed 33 --x0 depart/vec_a1.npy --x0cols 0,1,2 --savevec vec_b3.npy --out lob_b3.json) 2>&1 | tee b3.log
+      - name: Resultats en artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: res286_b3
+          path: |
+            numerical_minimization/protect3d_Z/lob_b3.json
+            numerical_minimization/protect3d_Z/vec_b3.npy
+            numerical_minimization/protect3d_Z/b3.log
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Archive
+        if: always()
+        run: |
+          mkdir -p ../../resultats/part286/b3; cp lob_b3.json b3.log ../../resultats/part286/b3/ 2>/dev/null || true
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd ../..
+          git add resultats/part286/b3; git commit -q -m 'part286 b3' || exit 0
+          ok=0; for i in $(seq 1 60); do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && ok=1 && break; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 240 + 5)); done
+          test $ok = 1
