@@ -1,0 +1,66 @@
+name: PEW recopie des champs de reference pour 90 jours
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  copie:
+    name: copie ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { run: '47873498593', name: pair253_r0_A }
+          - { run: '48019290077', name: pair254_r0c_A }
+          - { run: '48346054230', name: res263_nattr }
+          - { run: '48346054230', name: res263_ncol }
+          - { run: '48540514972', name: res266_lv0 }
+          - { run: '48540514972', name: res266_ov0 }
+          - { run: '48584942925', name: res267_xm5 }
+          - { run: '48624775206', name: res269_at }
+          - { run: '48624775206', name: res269_cb }
+          - { run: '48647993436', name: res270_atc }
+          - { run: '48984498258', name: res271_m4 }
+          - { run: '48984498258', name: res271_r1m }
+          - { run: '48984498258', name: res271_r1p }
+          - { run: '48984498258', name: res271_w2 }
+          - { run: '49006419277', name: res273_c1m }
+          - { run: '49006419277', name: res273_c1p }
+          - { run: '49248487545', name: res275_m45 }
+          - { run: '49414558678', name: res276_c2m }
+          - { run: '49414558678', name: res276_c2p }
+          - { run: '49414558678', name: res276_m6 }
+          - { run: '49544509651', name: res277_m7 }
+          - { run: '49544509651', name: res277_rm }
+          - { run: '49544509651', name: res277_rp }
+          - { run: '49642564282', name: res278_h2m }
+          - { run: '49759242036', name: res279_a1 }
+          - { run: '49759242036', name: res279_a2 }
+          - { run: '49759242036', name: res279_a3 }
+          - { run: '50057846818', name: res281_r13 }
+          - { run: '50129589226', name: res283_sh }
+          - { run: '50169808770', name: res284_vl }
+          - { run: '50536593387', name: res285_sj }
+          - { run: '50652264643', name: res286_b1 }
+          - { run: '50652264643', name: res286_b2 }
+          - { run: '50652264643', name: res286_b3 }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: champ
+      - name: Empreintes
+        run: cd champ && find . -type f -print0 | sort -z | xargs -0 sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: champ/
+          retention-days: 90
+          include-hidden-files: true
+          if-no-files-found: error
