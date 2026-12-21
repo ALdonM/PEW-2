@@ -1,0 +1,260 @@
+name: PEW recopie des anciens champs lot 1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  copie:
+    name: copie ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { run: '44960085478', name: champ_paire_opp_diag_d11, out: champ_paire_opp_diag_d11 }
+          - { run: '44960085478', name: champ_paire_opp_diag_d18, out: champ_paire_opp_diag_d18 }
+          - { run: '44960085478', name: champ_paire_opp_diag_d24, out: champ_paire_opp_diag_d24 }
+          - { run: '44960085478', name: champ_paire_opp_x_d12, out: champ_paire_opp_x_d12 }
+          - { run: '44960085478', name: champ_paire_opp_x_d18, out: champ_paire_opp_x_d18 }
+          - { run: '44960085478', name: champ_paire_opp_x_d24, out: champ_paire_opp_x_d24 }
+          - { run: '44960085478', name: champ_paire_opp_z_d12, out: champ_paire_opp_z_d12 }
+          - { run: '44960085478', name: champ_paire_opp_z_d18, out: champ_paire_opp_z_d18 }
+          - { run: '44960085478', name: champ_paire_opp_z_d24, out: champ_paire_opp_z_d24 }
+          - { run: '44960085478', name: champ_paire_same_diag_d11, out: champ_paire_same_diag_d11 }
+          - { run: '44960085478', name: champ_paire_same_diag_d18, out: champ_paire_same_diag_d18 }
+          - { run: '44960085478', name: champ_paire_same_diag_d24, out: champ_paire_same_diag_d24 }
+          - { run: '44960085478', name: champ_paire_same_x_d12, out: champ_paire_same_x_d12 }
+          - { run: '44960085478', name: champ_paire_same_x_d18, out: champ_paire_same_x_d18 }
+          - { run: '44960085478', name: champ_paire_same_x_d24, out: champ_paire_same_x_d24 }
+          - { run: '44960085478', name: champ_paire_same_z_d12, out: champ_paire_same_z_d12 }
+          - { run: '44960085478', name: champ_paire_same_z_d18, out: champ_paire_same_z_d18 }
+          - { run: '44960085478', name: champ_paire_same_z_d24, out: champ_paire_same_z_d24 }
+          - { run: '45009533619', name: champ_paire_rc4_opp_x_d18, out: champ_paire_rc4_opp_x_d18 }
+          - { run: '45009533619', name: champ_paire_rc4_opp_z_d18, out: champ_paire_rc4_opp_z_d18 }
+          - { run: '45009533619', name: champ_paire_rc4_same_x_d18, out: champ_paire_rc4_same_x_d18 }
+          - { run: '45009533619', name: champ_paire_rc5r_opp_diag_d11, out: champ_paire_rc5r_opp_diag_d11 }
+          - { run: '45009533619', name: champ_paire_rc5r_opp_z_d12, out: champ_paire_rc5r_opp_z_d12 }
+          - { run: '45009533619', name: champ_paire_rc5r_opp_z_d18, out: champ_paire_rc5r_opp_z_d18 }
+          - { run: '45009533619', name: champ_paire_rc5r_same_diag_d11, out: champ_paire_rc5r_same_diag_d11 }
+          - { run: '45009533619', name: champ_paire_rc5r_same_x_d12, out: champ_paire_rc5r_same_x_d12 }
+          - { run: '45009533619', name: champ_paire_rc5r_same_z_d12, out: champ_paire_rc5r_same_z_d12 }
+          - { run: '45009533619', name: champ_paire_rc6_opp_x_d18, out: champ_paire_rc6_opp_x_d18 }
+          - { run: '45009533619', name: champ_paire_rc6_opp_z_d18, out: champ_paire_rc6_opp_z_d18 }
+          - { run: '45009533619', name: champ_paire_rc6_same_x_d18, out: champ_paire_rc6_same_x_d18 }
+          - { run: '45074141936', name: champ_paire_rc3_opp_x_d18, out: champ_paire_rc3_opp_x_d18 }
+          - { run: '45074141936', name: champ_paire_rc3_opp_z_d18, out: champ_paire_rc3_opp_z_d18 }
+          - { run: '45074141936', name: champ_paire_rc3_same_x_d18, out: champ_paire_rc3_same_x_d18 }
+          - { run: '45074141936', name: champ_paire_rc4r_opp_z_d18, out: champ_paire_rc4r_opp_z_d18 }
+          - { run: '45764652432', name: champ_relaxe_nu006_e025, out: champ_relaxe_nu006_e025 }
+          - { run: '45764652432', name: champ_relaxe_nu024_e025, out: champ_relaxe_nu024_e025 }
+          - { run: '45764652432', name: champ_relaxe_nu0_e018, out: champ_relaxe_nu0_e018 }
+          - { run: '45764652432', name: champ_relaxe_nu0_e035, out: champ_relaxe_nu0_e035 }
+          - { run: '45794170732', name: champs_homotopie_e0, out: champs_homotopie_e0 }
+          - { run: '45794170732', name: champs_homotopie_nu, out: champs_homotopie_nu }
+          - { run: '45795701519', name: champ_relaxe_Q1_nu012, out: champ_relaxe_Q1_nu012 }
+          - { run: '45795701519', name: champ_relaxe_Q2_nu0, out: champ_relaxe_Q2_nu0 }
+          - { run: '45795701519', name: champ_relaxe_Q2_nu012, out: champ_relaxe_Q2_nu012 }
+          - { run: '45843848874', name: champ_relaxe_Q1_etire_nu0, out: champ_relaxe_Q1_etire_nu0 }
+          - { run: '45843848874', name: champ_relaxe_Q2_nu012_suite, out: champ_relaxe_Q2_nu012_suite }
+          - { run: '45843848874', name: champ_relaxe_Q3_nu0, out: champ_relaxe_Q3_nu0 }
+          - { run: '45895033007', name: champ_relaxe_Q1_nu0_L64, out: champ_relaxe_Q1_nu0_L64 }
+          - { run: '45895033007', name: champ_relaxe_Q2_nu0_L64, out: champ_relaxe_Q2_nu0_L64 }
+          - { run: '45895033007', name: champ_relaxe_Q3_nu0_L64, out: champ_relaxe_Q3_nu0_L64 }
+          - { run: '45967545962', name: champ_relaxe_Q1_a0p95, out: champ_relaxe_Q1_a0p95 }
+          - { run: '45967545962', name: champ_relaxe_Q1_a1p0, out: champ_relaxe_Q1_a1p0 }
+          - { run: '45967545962', name: champ_relaxe_Q1_a1p05, out: champ_relaxe_Q1_a1p05 }
+          - { run: '45967545962', name: champ_relaxe_Q2_a0p95, out: champ_relaxe_Q2_a0p95 }
+          - { run: '45967545962', name: champ_relaxe_Q2_a1p0, out: champ_relaxe_Q2_a1p0 }
+          - { run: '45967545962', name: champ_relaxe_Q2_a1p05, out: champ_relaxe_Q2_a1p05 }
+          - { run: '45967545962', name: champ_relaxe_Q3_a0p95, out: champ_relaxe_Q3_a0p95 }
+          - { run: '45967545962', name: champ_relaxe_Q3_a1p0, out: champ_relaxe_Q3_a1p0 }
+          - { run: '45967545962', name: champ_relaxe_Q3_a1p05, out: champ_relaxe_Q3_a1p05 }
+          - { run: '46076401826', name: rot_Q1, out: rot_Q1 }
+          - { run: '46303227510', name: champ_relaxe_Q3_nu0_suite, out: champ_relaxe_Q3_nu0_suite }
+          - { run: '46383492015', name: champ_relaxe_Q1_h04, out: champ_relaxe_Q1_h04 }
+          - { run: '46383492015', name: champ_relaxe_Q3_nu0_L64_suite, out: champ_relaxe_Q3_nu0_L64_suite }
+          - { run: '46647914085', name: pair238_d12_opp, out: pair238_d12_opp }
+          - { run: '46647914085', name: pair238_d12_same, out: pair238_d12_same }
+          - { run: '46647914085', name: pair238_d16_opp, out: pair238_d16_opp }
+          - { run: '46647914085', name: pair238_d16_same, out: pair238_d16_same }
+          - { run: '46647914085', name: pair238_d20_opp, out: pair238_d20_opp }
+          - { run: '46647914085', name: pair238_d20_same, out: pair238_d20_same }
+          - { run: '46647914085', name: pair238_d28_opp, out: pair238_d28_opp }
+          - { run: '46647914085', name: pair238_d28_same, out: pair238_d28_same }
+          - { run: '46869532822', name: pair242_d12_same, out: pair242_d12_same }
+          - { run: '46869532822', name: pair242_d20_opp, out: pair242_d20_opp }
+          - { run: '46967527392', name: pair243_d16_same_rc7p5, out: pair243_d16_same_rc7p5 }
+          - { run: '46967527392', name: pair243_d20_same_rc8, out: pair243_d20_same_rc8 }
+          - { run: '47051275598', name: pair246_d12_same_trap, out: pair246_d12_same_trap }
+          - { run: '47051275598', name: pair246_d12_solo_trap, out: pair246_d12_solo_trap }
+          - { run: '47051275598', name: pair246_d16_same_trap, out: pair246_d16_same_trap }
+          - { run: '47051275598', name: pair246_d16_solo_trap, out: pair246_d16_solo_trap }
+          - { run: '47051275598', name: pair246_d20_opp_trap, out: pair246_d20_opp_trap }
+          - { run: '47051275598', name: pair246_d20_same_trap, out: pair246_d20_same_trap }
+          - { run: '47051275598', name: pair246_d20_same_trap_k003, out: pair246_d20_same_trap_k003 }
+          - { run: '47051275598', name: pair246_d20_solo_trap, out: pair246_d20_solo_trap }
+          - { run: '47051275598', name: pair246_d28_same_trap, out: pair246_d28_same_trap }
+          - { run: '47051275598', name: pair246_d28_solo_trap, out: pair246_d28_solo_trap }
+          - { run: '47104745061', name: pair247_d24, out: pair247_d24 }
+          - { run: '47104745061', name: pair247_d24solo, out: pair247_d24solo }
+          - { run: '47104745061', name: pair247_f12, out: pair247_f12 }
+          - { run: '47104745061', name: pair247_f16, out: pair247_f16 }
+          - { run: '47104745061', name: pair247_l48d20, out: pair247_l48d20 }
+          - { run: '47104745061', name: pair247_l48solo, out: pair247_l48solo }
+          - { run: '47104745061', name: pair247_r16, out: pair247_r16 }
+          - { run: '47104745061', name: pair247_r20, out: pair247_r20 }
+          - { run: '47104745061', name: pair247_s003, out: pair247_s003 }
+          - { run: '47213465603', name: pair248_d18, out: pair248_d18 }
+          - { run: '47213465603', name: pair248_d18solo, out: pair248_d18solo }
+          - { run: '47213465603', name: pair248_d22, out: pair248_d22 }
+          - { run: '47213465603', name: pair248_d22solo, out: pair248_d22solo }
+          - { run: '47213465603', name: pair248_f12b, out: pair248_f12b }
+          - { run: '47213465603', name: pair248_f16b, out: pair248_f16b }
+          - { run: '47213465603', name: pair248_r20b, out: pair248_r20b }
+          - { run: '47447207954', name: pair249_b24_A, out: pair249_b24_A }
+          - { run: '47447207954', name: pair249_b24_B, out: pair249_b24_B }
+          - { run: '47447207954', name: pair249_b24s_A, out: pair249_b24s_A }
+          - { run: '47447207954', name: pair249_b24s_B, out: pair249_b24s_B }
+          - { run: '47447207954', name: pair249_b28_A, out: pair249_b28_A }
+          - { run: '47447207954', name: pair249_b28_B, out: pair249_b28_B }
+          - { run: '47447207954', name: pair249_b28s_A, out: pair249_b28s_A }
+          - { run: '47447207954', name: pair249_b28s_B, out: pair249_b28s_B }
+          - { run: '47447207954', name: pair249_bfree_A, out: pair249_bfree_A }
+          - { run: '47447207954', name: pair249_bfree_B, out: pair249_bfree_B }
+          - { run: '47447207954', name: pair249_d18, out: pair249_d18 }
+          - { run: '47447207954', name: pair249_d19, out: pair249_d19 }
+          - { run: '47447207954', name: pair249_d20, out: pair249_d20 }
+          - { run: '47447207954', name: pair249_d21, out: pair249_d21 }
+          - { run: '47447207954', name: pair249_d22, out: pair249_d22 }
+          - { run: '47447207954', name: pair249_d23, out: pair249_d23 }
+          - { run: '47447207954', name: pair249_pbr1, out: pair249_pbr1 }
+          - { run: '47447207954', name: pair249_pbr2, out: pair249_pbr2 }
+          - { run: '47447207954', name: pair249_pctl, out: pair249_pctl }
+          - { run: '47447207954', name: pair249_psqx, out: pair249_psqx }
+          - { run: '47447207954', name: pair249_pstx, out: pair249_pstx }
+          - { run: '47447207954', name: pair249_psty, out: pair249_psty }
+          - { run: '47447207954', name: plat249_d18, out: plat249_d18 }
+          - { run: '47447207954', name: plat249_d19, out: plat249_d19 }
+          - { run: '47447207954', name: plat249_d20, out: plat249_d20 }
+          - { run: '47447207954', name: plat249_d21, out: plat249_d21 }
+          - { run: '47447207954', name: plat249_d22, out: plat249_d22 }
+          - { run: '47447207954', name: plat249_d23, out: plat249_d23 }
+          - { run: '47503740462', name: pair250_s24ctl_A, out: pair250_s24ctl_A }
+          - { run: '47503740462', name: pair250_s24ctl_B, out: pair250_s24ctl_B }
+          - { run: '47503740462', name: pair250_s24n1_A, out: pair250_s24n1_A }
+          - { run: '47503740462', name: pair250_s24n1_B, out: pair250_s24n1_B }
+          - { run: '47503740462', name: pair250_s24n2_A, out: pair250_s24n2_A }
+          - { run: '47503740462', name: pair250_s24n2_B, out: pair250_s24n2_B }
+          - { run: '47503740462', name: pair250_s28ctl_A, out: pair250_s28ctl_A }
+          - { run: '47503740462', name: pair250_s28ctl_B, out: pair250_s28ctl_B }
+          - { run: '47503740462', name: pair250_s28n1_A, out: pair250_s28n1_A }
+          - { run: '47503740462', name: pair250_s28n1_B, out: pair250_s28n1_B }
+          - { run: '47503740462', name: pair250_s28n2_A, out: pair250_s28n2_A }
+          - { run: '47503740462', name: pair250_s28n2_B, out: pair250_s28n2_B }
+          - { run: '47503740462', name: plat250_s24ctl_A, out: plat250_s24ctl_A }
+          - { run: '47503740462', name: plat250_s24ctl_B, out: plat250_s24ctl_B }
+          - { run: '47503740462', name: plat250_s24n1_A, out: plat250_s24n1_A }
+          - { run: '47503740462', name: plat250_s24n1_B, out: plat250_s24n1_B }
+          - { run: '47503740462', name: plat250_s24n2_A, out: plat250_s24n2_A }
+          - { run: '47503740462', name: plat250_s24n2_B, out: plat250_s24n2_B }
+          - { run: '47503740462', name: plat250_s28ctl_A, out: plat250_s28ctl_A }
+          - { run: '47503740462', name: plat250_s28ctl_B, out: plat250_s28ctl_B }
+          - { run: '47503740462', name: plat250_s28n1_A, out: plat250_s28n1_A }
+          - { run: '47503740462', name: plat250_s28n1_B, out: plat250_s28n1_B }
+          - { run: '47503740462', name: plat250_s28n2_A, out: plat250_s28n2_A }
+          - { run: '47503740462', name: plat250_s28n2_B, out: plat250_s28n2_B }
+          - { run: '47566150899', name: pair251_o24ctl_A, out: pair251_o24ctl_A }
+          - { run: '47566150899', name: pair251_o24ctl_B, out: pair251_o24ctl_B }
+          - { run: '47566150899', name: pair251_o28ctl_A, out: pair251_o28ctl_A }
+          - { run: '47566150899', name: pair251_o28ctl_B, out: pair251_o28ctl_B }
+          - { run: '47566150899', name: pair251_o24n1_A, out: pair251_o24n1_A }
+          - { run: '47566150899', name: pair251_o24n1_B, out: pair251_o24n1_B }
+          - { run: '47566150899', name: pair251_o24n2_A, out: pair251_o24n2_A }
+          - { run: '47566150899', name: pair251_o24n2_B, out: pair251_o24n2_B }
+          - { run: '47566150899', name: pair251_o28n1_A, out: pair251_o28n1_A }
+          - { run: '47566150899', name: pair251_o28n1_B, out: pair251_o28n1_B }
+          - { run: '47566150899', name: pair251_o28n2_A, out: pair251_o28n2_A }
+          - { run: '47566150899', name: pair251_o28n2_B, out: pair251_o28n2_B }
+          - { run: '47566150899', name: plat251_o24n1_A, out: plat251_o24n1_A }
+          - { run: '47566150899', name: plat251_o24n1_B, out: plat251_o24n1_B }
+          - { run: '47566150899', name: plat251_o24n2_A, out: plat251_o24n2_A }
+          - { run: '47566150899', name: plat251_o24n2_B, out: plat251_o24n2_B }
+          - { run: '47566150899', name: plat251_o28n1_A, out: plat251_o28n1_A }
+          - { run: '47566150899', name: plat251_o28n1_B, out: plat251_o28n1_B }
+          - { run: '47566150899', name: plat251_o28n2_A, out: plat251_o28n2_A }
+          - { run: '47566150899', name: plat251_o28n2_B, out: plat251_o28n2_B }
+          - { run: '47620047734', name: pair252_a24a_A, out: pair252_a24a_A }
+          - { run: '47620047734', name: pair252_a24a_B, out: pair252_a24a_B }
+          - { run: '47620047734', name: pair252_a24b_A, out: pair252_a24b_A }
+          - { run: '47620047734', name: pair252_a24b_B, out: pair252_a24b_B }
+          - { run: '47620047734', name: pair252_a28a_A, out: pair252_a28a_A }
+          - { run: '47620047734', name: pair252_a28a_B, out: pair252_a28a_B }
+          - { run: '47620047734', name: pair252_a28b_A, out: pair252_a28b_A }
+          - { run: '47620047734', name: pair252_a28b_B, out: pair252_a28b_B }
+          - { run: '47620047734', name: pair252_t24pair_A, out: pair252_t24pair_A }
+          - { run: '47620047734', name: pair252_t24solo_A, out: pair252_t24solo_A }
+          - { run: '47620047734', name: pair252_t28pair_A, out: pair252_t28pair_A }
+          - { run: '47620047734', name: pair252_t28solo_A, out: pair252_t28solo_A }
+          - { run: '47620047734', name: pair252_u24a_A, out: pair252_u24a_A }
+          - { run: '47620047734', name: pair252_u24a_B, out: pair252_u24a_B }
+          - { run: '47620047734', name: pair252_u24b_A, out: pair252_u24b_A }
+          - { run: '47620047734', name: pair252_u24b_B, out: pair252_u24b_B }
+          - { run: '47620047734', name: pair252_u28a_A, out: pair252_u28a_A }
+          - { run: '47620047734', name: pair252_u28a_B, out: pair252_u28a_B }
+          - { run: '47620047734', name: pair252_u28b_A, out: pair252_u28b_A }
+          - { run: '47620047734', name: pair252_u28b_B, out: pair252_u28b_B }
+          - { run: '47620047734', name: plat252_a24a_A, out: plat252_a24a_A }
+          - { run: '47620047734', name: plat252_a24a_B, out: plat252_a24a_B }
+          - { run: '47620047734', name: plat252_a24b_A, out: plat252_a24b_A }
+          - { run: '47620047734', name: plat252_a24b_B, out: plat252_a24b_B }
+          - { run: '47620047734', name: plat252_a28a_A, out: plat252_a28a_A }
+          - { run: '47620047734', name: plat252_a28a_B, out: plat252_a28a_B }
+          - { run: '47620047734', name: plat252_a28b_A, out: plat252_a28b_A }
+          - { run: '47620047734', name: plat252_a28b_B, out: plat252_a28b_B }
+          - { run: '47620047734', name: plat252_u24a_A, out: plat252_u24a_A }
+          - { run: '47620047734', name: plat252_u24b_A, out: plat252_u24b_A }
+          - { run: '47620047734', name: plat252_u28a_A, out: plat252_u28a_A }
+          - { run: '47620047734', name: plat252_u28b_A, out: plat252_u28b_A }
+          - { run: '47620047734', name: plat252_u28b_B, out: plat252_u28b_B }
+          - { run: '47873498593', name: pair253_r30_A, out: pair253_r30_A }
+          - { run: '47873498593', name: pair253_r60_A, out: pair253_r60_A }
+          - { run: '47873498593', name: pair253_r90_A, out: pair253_r90_A }
+          - { run: '47873498593', name: plat253_r0_A, out: plat253_r0_A }
+          - { run: '47873498593', name: plat253_r30_A, out: plat253_r30_A }
+          - { run: '47873498593', name: plat253_r60_A, out: plat253_r60_A }
+          - { run: '47873498593', name: plat253_r90_A, out: plat253_r90_A }
+          - { run: '47873498593', name: pair253_r0_B, out: pair253_r0_B }
+          - { run: '47873498593', name: pair253_r30_B, out: pair253_r30_B }
+          - { run: '47873498593', name: pair253_r60_B, out: pair253_r60_B }
+          - { run: '47873498593', name: pair253_r90_B, out: pair253_r90_B }
+          - { run: '47873498593', name: plat253_r0_B, out: plat253_r0_B }
+          - { run: '47873498593', name: plat253_r30_B, out: plat253_r30_B }
+          - { run: '47873498593', name: plat253_r60_B, out: plat253_r60_B }
+          - { run: '47873498593', name: plat253_r90_B, out: plat253_r90_B }
+          - { run: '48019290077', name: pair254_r30c_A, out: pair254_r30c_A }
+          - { run: '48019290077', name: pair254_r60c_A, out: pair254_r60c_A }
+          - { run: '48019290077', name: pair254_r90t_A, out: pair254_r90t_A }
+          - { run: '48019290077', name: plat254_r0c_A, out: plat254_r0c_A }
+          - { run: '48019290077', name: plat254_r30c_A, out: plat254_r30c_A }
+          - { run: '48019290077', name: plat254_r60c_A, out: plat254_r60c_A }
+          - { run: '48080791728', name: pair256_y45_A, out: pair256_y45_A }
+          - { run: '48080791728', name: pair256_y90_A, out: pair256_y90_A }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: champ
+      - name: Empreintes
+        run: cd champ && find . -type f -print0 | sort -z | xargs -0 sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}
+          path: champ/
+          retention-days: 90
+          include-hidden-files: true
+          if-no-files-found: error

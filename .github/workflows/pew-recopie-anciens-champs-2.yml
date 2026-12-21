@@ -1,0 +1,260 @@
+name: PEW recopie des anciens champs lot 2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  copie:
+    name: copie ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { run: '48080791728', name: pair256_z45_A, out: pair256_z45_A }
+          - { run: '48080791728', name: pair256_z90_A, out: pair256_z90_A }
+          - { run: '48080791728', name: plat256_z45_A, out: plat256_z45_A }
+          - { run: '48080791728', name: plat256_z90_A, out: plat256_z90_A }
+          - { run: '48080797500', name: pair257_i135_A, out: pair257_i135_A }
+          - { run: '48080797500', name: pair257_i180_A, out: pair257_i180_A }
+          - { run: '48080797500', name: pair257_i45_A, out: pair257_i45_A }
+          - { run: '48080797500', name: plat257_i135_A, out: plat257_i135_A }
+          - { run: '48080797500', name: plat257_i180_A, out: plat257_i180_A }
+          - { run: '48080802722', name: pair258_n0a_A, out: pair258_n0a_A }
+          - { run: '48080802722', name: pair258_n0b_A, out: pair258_n0b_A }
+          - { run: '48080802722', name: pair258_n90a_A, out: pair258_n90a_A }
+          - { run: '48080802722', name: pair258_n90b_A, out: pair258_n90b_A }
+          - { run: '48080802722', name: plat258_n0a_A, out: plat258_n0a_A }
+          - { run: '48080802722', name: plat258_n0b_A, out: plat258_n0b_A }
+          - { run: '48080802722', name: plat258_n90a_A, out: plat258_n90a_A }
+          - { run: '48080802722', name: plat258_n90b_A, out: plat258_n90b_A }
+          - { run: '48080791728', name: pair256_y45_B, out: pair256_y45_B }
+          - { run: '48080791728', name: pair256_y90_B, out: pair256_y90_B }
+          - { run: '48080791728', name: pair256_z45_B, out: pair256_z45_B }
+          - { run: '48080791728', name: pair256_z90_B, out: pair256_z90_B }
+          - { run: '48080791728', name: plat256_y45_B, out: plat256_y45_B }
+          - { run: '48080791728', name: plat256_y90_B, out: plat256_y90_B }
+          - { run: '48080791728', name: plat256_z45_B, out: plat256_z45_B }
+          - { run: '48080791728', name: plat256_z90_B, out: plat256_z90_B }
+          - { run: '48080797500', name: pair257_i135_B, out: pair257_i135_B }
+          - { run: '48080797500', name: pair257_i180_B, out: pair257_i180_B }
+          - { run: '48080797500', name: pair257_i45_B, out: pair257_i45_B }
+          - { run: '48080797500', name: pair257_i90_A, out: pair257_i90_A }
+          - { run: '48080797500', name: pair257_i90_B, out: pair257_i90_B }
+          - { run: '48080797500', name: plat257_i135_B, out: plat257_i135_B }
+          - { run: '48080797500', name: plat257_i180_B, out: plat257_i180_B }
+          - { run: '48080797500', name: plat257_i45_B, out: plat257_i45_B }
+          - { run: '48080797500', name: plat257_i90_A, out: plat257_i90_A }
+          - { run: '48080797500', name: plat257_i90_B, out: plat257_i90_B }
+          - { run: '41692005353', name: part166-cons_s1-chunk-1, out: part166-cons_s1-chunk-1 }
+          - { run: '41692005353', name: part166-fric02_s1-chunk-1, out: part166-fric02_s1-chunk-1 }
+          - { run: '41692005353', name: part166-fric02_s1-chunk-2, out: part166-fric02_s1-chunk-2 }
+          - { run: '41692005353', name: part166-rad10_knot_s1-chunk-1, out: part166-rad10_knot_s1-chunk-1 }
+          - { run: '41692005353', name: part166-rad10_s1-chunk-1, out: part166-rad10_s1-chunk-1 }
+          - { run: '41692005353', name: part166-rad10_s2-chunk-1, out: part166-rad10_s2-chunk-1 }
+          - { run: '41692005353', name: part166-rad40_s1-chunk-1, out: part166-rad40_s1-chunk-1 }
+          - { run: '42369042625', name: p180_c0-c1, out: p180_c0-c1 }
+          - { run: '42369042625', name: p180_k15_e263-c1, out: p180_k15_e263-c1 }
+          - { run: '42369042625', name: p180_k15_e2630-c1, out: p180_k15_e2630-c1 }
+          - { run: '42369042625', name: p180_k15_e877-c1, out: p180_k15_e877-c1 }
+          - { run: '42369042625', name: p180_k15_e8770-c1, out: p180_k15_e8770-c1 }
+          - { run: '42369042625', name: p180_k6_e263-c1, out: p180_k6_e263-c1 }
+          - { run: '42369042625', name: p180_k6_e2630-c1, out: p180_k6_e2630-c1 }
+          - { run: '42369042625', name: p180_k6_e877-c1, out: p180_k6_e877-c1 }
+          - { run: '42369042625', name: p180_k6_e8770-c1, out: p180_k6_e8770-c1 }
+          - { run: '42369042625', name: p180_kinf_e263-c1, out: p180_kinf_e263-c1 }
+          - { run: '42369042625', name: p180_kinf_e2630-c1, out: p180_kinf_e2630-c1 }
+          - { run: '42369042625', name: p180_kinf_e877-c1, out: p180_kinf_e877-c1 }
+          - { run: '42410787541', name: p180b_dk15_e2630-c1, out: p180b_dk15_e2630-c1 }
+          - { run: '42410787541', name: p180b_dk15_e8770-c1, out: p180b_dk15_e8770-c1 }
+          - { run: '42410787541', name: p180b_dk6_e2630-c1, out: p180b_dk6_e2630-c1 }
+          - { run: '42410787541', name: p180b_dk6_e8770-c1, out: p180b_dk6_e8770-c1 }
+          - { run: '42410787541', name: p180b_hk15_e2630-c1, out: p180b_hk15_e2630-c1 }
+          - { run: '42410787541', name: p180b_hk15_e2630-c2, out: p180b_hk15_e2630-c2 }
+          - { run: '42410787541', name: p180b_hk15_e2630-c3, out: p180b_hk15_e2630-c3 }
+          - { run: '42410787541', name: p180b_hk15_e2630-c4, out: p180b_hk15_e2630-c4 }
+          - { run: '42410787541', name: p180b_hk6_e2630-c1, out: p180b_hk6_e2630-c1 }
+          - { run: '42410787541', name: p180b_hk6_e2630-c2, out: p180b_hk6_e2630-c2 }
+          - { run: '42410787541', name: p180b_hk6_e2630-c3, out: p180b_hk6_e2630-c3 }
+          - { run: '42410787541', name: p180b_hk6_e2630-c4, out: p180b_hk6_e2630-c4 }
+          - { run: '42410787541', name: p180b_hk6_e8770-c1, out: p180b_hk6_e8770-c1 }
+          - { run: '42410787541', name: p180b_hk6_e8770-c2, out: p180b_hk6_e8770-c2 }
+          - { run: '42410787541', name: p180b_hk6_e8770-c3, out: p180b_hk6_e8770-c3 }
+          - { run: '42410787541', name: p180b_hk6_e8770-c4, out: p180b_hk6_e8770-c4 }
+          - { run: '42525006032', name: p180c_hk15_e26300_s1-c1, out: p180c_hk15_e26300_s1-c1 }
+          - { run: '42525006032', name: p180c_hk15_e26300_s1-c2, out: p180c_hk15_e26300_s1-c2 }
+          - { run: '42525006032', name: p180c_hk15_e26300_s1-c3, out: p180c_hk15_e26300_s1-c3 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s2-c1, out: p180c_hk15_e2630_s2-c1 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s2-c2, out: p180c_hk15_e2630_s2-c2 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s2-c3, out: p180c_hk15_e2630_s2-c3 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s2-c4, out: p180c_hk15_e2630_s2-c4 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s3-c1, out: p180c_hk15_e2630_s3-c1 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s3-c2, out: p180c_hk15_e2630_s3-c2 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s3-c3, out: p180c_hk15_e2630_s3-c3 }
+          - { run: '42525006032', name: p180c_hk15_e2630_s3-c4, out: p180c_hk15_e2630_s3-c4 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s1-c1, out: p180c_hk15_e8770_s1-c1 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s1-c2, out: p180c_hk15_e8770_s1-c2 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s1-c3, out: p180c_hk15_e8770_s1-c3 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s2-c1, out: p180c_hk15_e8770_s2-c1 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s2-c2, out: p180c_hk15_e8770_s2-c2 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s2-c3, out: p180c_hk15_e8770_s2-c3 }
+          - { run: '42525006032', name: p180c_hk15_e8770_s2-c4, out: p180c_hk15_e8770_s2-c4 }
+          - { run: '42525006032', name: p180c_hk6_e26300_s1-c1, out: p180c_hk6_e26300_s1-c1 }
+          - { run: '42525006032', name: p180c_hk6_e26300_s1-c2, out: p180c_hk6_e26300_s1-c2 }
+          - { run: '42525006032', name: p180c_hk6_e26300_s1-c3, out: p180c_hk6_e26300_s1-c3 }
+          - { run: '42525006032', name: p180c_hk6_e26300_s1-c4, out: p180c_hk6_e26300_s1-c4 }
+          - { run: '42589968422', name: p181_opp_beta0_s24-c1, out: p181_opp_beta0_s24-c1 }
+          - { run: '42589968422', name: p181_opp_beta0_s24-c2, out: p181_opp_beta0_s24-c2 }
+          - { run: '42589968422', name: p181_opp_beta0_s24-c3, out: p181_opp_beta0_s24-c3 }
+          - { run: '42589968422', name: p181_opp_beta0_s40-c1, out: p181_opp_beta0_s40-c1 }
+          - { run: '42589968422', name: p181_opp_beta0_s40-c2, out: p181_opp_beta0_s40-c2 }
+          - { run: '42589968422', name: p181_opp_beta0_s40-c3, out: p181_opp_beta0_s40-c3 }
+          - { run: '42589968422', name: p181_opp_beta0_s40-c4, out: p181_opp_beta0_s40-c4 }
+          - { run: '42589968422', name: p181_opp_pi_x_s24-c1, out: p181_opp_pi_x_s24-c1 }
+          - { run: '42589968422', name: p181_opp_pi_x_s24-c2, out: p181_opp_pi_x_s24-c2 }
+          - { run: '42589968422', name: p181_opp_pi_x_s24-c3, out: p181_opp_pi_x_s24-c3 }
+          - { run: '42589968422', name: p181_opp_pi_x_s24-c4, out: p181_opp_pi_x_s24-c4 }
+          - { run: '42589968422', name: p181_opp_pi_x_s40-c1, out: p181_opp_pi_x_s40-c1 }
+          - { run: '42589968422', name: p181_opp_pi_x_s40-c2, out: p181_opp_pi_x_s40-c2 }
+          - { run: '42589968422', name: p181_opp_pi_x_s40-c3, out: p181_opp_pi_x_s40-c3 }
+          - { run: '42589968422', name: p181_opp_pi_x_s40-c4, out: p181_opp_pi_x_s40-c4 }
+          - { run: '42589968422', name: p181_same_beta0_s24-c1, out: p181_same_beta0_s24-c1 }
+          - { run: '42589968422', name: p181_same_beta0_s24-c2, out: p181_same_beta0_s24-c2 }
+          - { run: '42589968422', name: p181_same_beta0_s24-c3, out: p181_same_beta0_s24-c3 }
+          - { run: '42589968422', name: p181_same_beta0_s24-c4, out: p181_same_beta0_s24-c4 }
+          - { run: '42589968422', name: p181_same_beta0_s40-c1, out: p181_same_beta0_s40-c1 }
+          - { run: '42589968422', name: p181_same_beta0_s40-c2, out: p181_same_beta0_s40-c2 }
+          - { run: '42589968422', name: p181_same_beta0_s40-c3, out: p181_same_beta0_s40-c3 }
+          - { run: '42589968422', name: p181_same_beta0_s40-c4, out: p181_same_beta0_s40-c4 }
+          - { run: '42589968422', name: p181_same_pi2_x_s24-c1, out: p181_same_pi2_x_s24-c1 }
+          - { run: '42589968422', name: p181_same_pi2_x_s24-c2, out: p181_same_pi2_x_s24-c2 }
+          - { run: '42589968422', name: p181_same_pi2_x_s24-c3, out: p181_same_pi2_x_s24-c3 }
+          - { run: '42589968422', name: p181_same_pi2_x_s24-c4, out: p181_same_pi2_x_s24-c4 }
+          - { run: '42589968422', name: p181_same_pi2_x_s40-c1, out: p181_same_pi2_x_s40-c1 }
+          - { run: '42589968422', name: p181_same_pi2_x_s40-c2, out: p181_same_pi2_x_s40-c2 }
+          - { run: '42589968422', name: p181_same_pi2_x_s40-c3, out: p181_same_pi2_x_s40-c3 }
+          - { run: '42589968422', name: p181_same_pi2_x_s40-c4, out: p181_same_pi2_x_s40-c4 }
+          - { run: '42589968422', name: p181_same_pi_x_s24-c1, out: p181_same_pi_x_s24-c1 }
+          - { run: '42589968422', name: p181_same_pi_x_s24-c2, out: p181_same_pi_x_s24-c2 }
+          - { run: '42589968422', name: p181_same_pi_x_s24-c3, out: p181_same_pi_x_s24-c3 }
+          - { run: '42589968422', name: p181_same_pi_x_s24-c4, out: p181_same_pi_x_s24-c4 }
+          - { run: '42589968422', name: p181_same_pi_x_s40-c1, out: p181_same_pi_x_s40-c1 }
+          - { run: '42589968422', name: p181_same_pi_x_s40-c2, out: p181_same_pi_x_s40-c2 }
+          - { run: '42589968422', name: p181_same_pi_x_s40-c3, out: p181_same_pi_x_s40-c3 }
+          - { run: '42589968422', name: p181_same_pi_x_s40-c4, out: p181_same_pi_x_s40-c4 }
+          - { run: '42589968422', name: p181_same_pi_z_s24-c1, out: p181_same_pi_z_s24-c1 }
+          - { run: '42589968422', name: p181_same_pi_z_s24-c2, out: p181_same_pi_z_s24-c2 }
+          - { run: '42589968422', name: p181_same_pi_z_s24-c3, out: p181_same_pi_z_s24-c3 }
+          - { run: '42589968422', name: p181_same_pi_z_s24-c4, out: p181_same_pi_z_s24-c4 }
+          - { run: '42589968422', name: p181_same_pi_z_s40-c1, out: p181_same_pi_z_s40-c1 }
+          - { run: '42589968422', name: p181_same_pi_z_s40-c2, out: p181_same_pi_z_s40-c2 }
+          - { run: '42589968422', name: p181_same_pi_z_s40-c3, out: p181_same_pi_z_s40-c3 }
+          - { run: '42589968422', name: p181_same_pi_z_s40-c4, out: p181_same_pi_z_s40-c4 }
+          - { run: '42877310080', name: p182_h033_opp_pi_x_s24-c1, out: p182_h033_opp_pi_x_s24-c1 }
+          - { run: '42877310080', name: p182_h033_opp_pi_x_s24-c2, out: p182_h033_opp_pi_x_s24-c2 }
+          - { run: '42877310080', name: p182_h033_opp_pi_x_s24-c3, out: p182_h033_opp_pi_x_s24-c3 }
+          - { run: '42877310080', name: p182_h033_opp_pi_x_s24-c4, out: p182_h033_opp_pi_x_s24-c4 }
+          - { run: '42877310080', name: p182_h033_same_beta0_s24-c1, out: p182_h033_same_beta0_s24-c1 }
+          - { run: '42877310080', name: p182_h033_same_beta0_s24-c2, out: p182_h033_same_beta0_s24-c2 }
+          - { run: '42877310080', name: p182_h033_same_beta0_s24-c3, out: p182_h033_same_beta0_s24-c3 }
+          - { run: '42877310080', name: p182_h033_same_beta0_s24-c4, out: p182_h033_same_beta0_s24-c4 }
+          - { run: '42877310080', name: p182_h033_same_beta0_s24-c5, out: p182_h033_same_beta0_s24-c5 }
+          - { run: '42877310080', name: p182_h033_same_pi_x_s24-c1, out: p182_h033_same_pi_x_s24-c1 }
+          - { run: '42877310080', name: p182_h033_same_pi_x_s24-c2, out: p182_h033_same_pi_x_s24-c2 }
+          - { run: '42877310080', name: p182_h033_same_pi_x_s24-c3, out: p182_h033_same_pi_x_s24-c3 }
+          - { run: '42877310080', name: p182_h033_same_pi_x_s24-c4, out: p182_h033_same_pi_x_s24-c4 }
+          - { run: '42877310080', name: p182_h033_same_pi_x_s24-c5, out: p182_h033_same_pi_x_s24-c5 }
+          - { run: '42877310080', name: p182_h033_same_pi_z_s24-c1, out: p182_h033_same_pi_z_s24-c1 }
+          - { run: '42877310080', name: p182_h033_same_pi_z_s24-c2, out: p182_h033_same_pi_z_s24-c2 }
+          - { run: '42877310080', name: p182_h033_same_pi_z_s24-c3, out: p182_h033_same_pi_z_s24-c3 }
+          - { run: '42877310080', name: p182_h033_same_pi_z_s24-c4, out: p182_h033_same_pi_z_s24-c4 }
+          - { run: '42877310080', name: p182_h033_same_pi_z_s24-c5, out: p182_h033_same_pi_z_s24-c5 }
+          - { run: '42877310080', name: p182_h05snap_same_pi2_x_s24-c1, out: p182_h05snap_same_pi2_x_s24-c1 }
+          - { run: '42877310080', name: p182_h05snap_same_pi2_x_s24-c2, out: p182_h05snap_same_pi2_x_s24-c2 }
+          - { run: '42877310080', name: p182_h05snap_same_pi_x_s24-c1, out: p182_h05snap_same_pi_x_s24-c1 }
+          - { run: '42877310080', name: p182_h05snap_same_pi_x_s24-c2, out: p182_h05snap_same_pi_x_s24-c2 }
+          - { run: '42877310080', name: p182_h05snap_same_pi_z_s24-c1, out: p182_h05snap_same_pi_z_s24-c1 }
+          - { run: '42877310080', name: p182_h05snap_same_pi_z_s24-c2, out: p182_h05snap_same_pi_z_s24-c2 }
+          - { run: '42969056548', name: p182_h05snap_same_pi2_x_s24-r183c1, out: p182_h05snap_same_pi2_x_s24-r183c1 }
+          - { run: '42969056548', name: p182_h05snap_same_pi2_x_s24-r183c2, out: p182_h05snap_same_pi2_x_s24-r183c2 }
+          - { run: '42969056548', name: p182_h05snap_same_pi_x_s24-r183c1, out: p182_h05snap_same_pi_x_s24-r183c1 }
+          - { run: '42969056548', name: p182_h05snap_same_pi_x_s24-r183c2, out: p182_h05snap_same_pi_x_s24-r183c2 }
+          - { run: '42969056548', name: p182_h05snap_same_pi_z_s24-r183c1, out: p182_h05snap_same_pi_z_s24-r183c1 }
+          - { run: '43756422775', name: relaxed, out: relaxed_43756422775 }
+          - { run: '43838134904', name: relaxed, out: relaxed_43838134904 }
+          - { run: '43889650067', name: relaxed, out: relaxed_43889650067 }
+          - { run: '43948594188', name: relaxed, out: relaxed_43948594188 }
+          - { run: '43999150592', name: relaxed, out: relaxed_43999150592 }
+          - { run: '44049610374', name: relaxed, out: relaxed_44049610374 }
+          - { run: '44107214086', name: relaxed96, out: relaxed96 }
+          - { run: '44184213915', name: relax128a, out: relax128a }
+          - { run: '44184213915', name: relaxed128, out: relaxed128 }
+          - { run: '44310693740', name: relaxed, out: relaxed_44310693740 }
+          - { run: '44378307608', name: relaxed_R000, out: relaxed_R000 }
+          - { run: '44378307608', name: relaxed_R010, out: relaxed_R010 }
+          - { run: '44378307608', name: relaxed_R014, out: relaxed_R014 }
+          - { run: '44490353713', name: relaxedg_R000, out: relaxedg_R000 }
+          - { run: '44490353713', name: relaxedg_R010, out: relaxedg_R010 }
+          - { run: '44490353713', name: relaxedg_R014, out: relaxedg_R014 }
+          - { run: '44572873080', name: relaxed_G019, out: relaxed_G019 }
+          - { run: '44572873080', name: relaxed_R077, out: relaxed_R077 }
+          - { run: '44638873798', name: relaxed128n, out: relaxed128n }
+          - { run: '44638873798', name: relaxedg128, out: relaxedg128 }
+          - { run: '44638873798', name: relaxedg96b, out: relaxedg96b }
+          - { run: '44921564014', name: relaxedg128b_s1, out: relaxedg128b_s1 }
+          - { run: '44921564014', name: relaxedg128b_s2, out: relaxedg128b_s2 }
+          - { run: '44921564014', name: relaxedg128b_s3, out: relaxedg128b_s3 }
+          - { run: '44921564014', name: relaxedg128b_s4, out: relaxedg128b_s4 }
+          - { run: '44959317019', name: relaxedg128c_s1, out: relaxedg128c_s1 }
+          - { run: '44959317019', name: relaxedg128c_s2, out: relaxedg128c_s2 }
+          - { run: '44959317019', name: relaxedg128c_s3, out: relaxedg128c_s3 }
+          - { run: '44959317019', name: relaxedg128c_s4, out: relaxedg128c_s4 }
+          - { run: '44959317019', name: relaxedg128d_s1, out: relaxedg128d_s1 }
+          - { run: '44959317019', name: relaxedg128d_s2, out: relaxedg128d_s2 }
+          - { run: '44959317019', name: relaxedg128d_s3, out: relaxedg128d_s3 }
+          - { run: '44959317019', name: relaxedg128d_s4, out: relaxedg128d_s4 }
+          - { run: '44959317019', name: relaxedg128d_s5, out: relaxedg128d_s5 }
+          - { run: '44959317019', name: relaxedg128d_s6, out: relaxedg128d_s6 }
+          - { run: '45068587944', name: relaxg_o14_n14_s1, out: relaxg_o14_n14_s1 }
+          - { run: '45068587944', name: relaxg_o14_n14_s2, out: relaxg_o14_n14_s2 }
+          - { run: '45068587944', name: relaxg_o14_n14_s3, out: relaxg_o14_n14_s3 }
+          - { run: '45068587944', name: relaxg_o14_n14_s4, out: relaxg_o14_n14_s4 }
+          - { run: '45068587944', name: relaxg_o14_n16_s1, out: relaxg_o14_n16_s1 }
+          - { run: '45068587944', name: relaxg_o14_n16_s2, out: relaxg_o14_n16_s2 }
+          - { run: '45068587944', name: relaxg_o14_n16_s3, out: relaxg_o14_n16_s3 }
+          - { run: '45068587944', name: relaxg_o14_n16_s4, out: relaxg_o14_n16_s4 }
+          - { run: '45068587944', name: relaxg_o14_n18_s1, out: relaxg_o14_n18_s1 }
+          - { run: '45068587944', name: relaxg_o14_n18_s2, out: relaxg_o14_n18_s2 }
+          - { run: '45068587944', name: relaxg_o14_n18_s3, out: relaxg_o14_n18_s3 }
+          - { run: '45068587944', name: relaxg_o14_n18_s4, out: relaxg_o14_n18_s4 }
+          - { run: '45068587944', name: relaxg_o19_n20_s1, out: relaxg_o19_n20_s1 }
+          - { run: '45068587944', name: relaxg_o19_n20_s2, out: relaxg_o19_n20_s2 }
+          - { run: '45068587944', name: relaxg_o19_n20_s3, out: relaxg_o19_n20_s3 }
+          - { run: '45068587944', name: relaxg_o19_n20_s4, out: relaxg_o19_n20_s4 }
+          - { run: '45068587944', name: relaxg_o19_n23_s1, out: relaxg_o19_n23_s1 }
+          - { run: '45068587944', name: relaxg_o19_n23_s2, out: relaxg_o19_n23_s2 }
+          - { run: '45068587944', name: relaxg_o19_n23_s3, out: relaxg_o19_n23_s3 }
+          - { run: '45068587944', name: relaxg_o19_n23_s4, out: relaxg_o19_n23_s4 }
+          - { run: '45068587944', name: relaxg_o19_n26_s1, out: relaxg_o19_n26_s1 }
+          - { run: '45068587944', name: relaxg_o19_n26_s2, out: relaxg_o19_n26_s2 }
+          - { run: '45068587944', name: relaxg_o19_n26_s3, out: relaxg_o19_n26_s3 }
+          - { run: '45068587944', name: relaxg_o19_n26_s4, out: relaxg_o19_n26_s4 }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: champ
+      - name: Empreintes
+        run: cd champ && find . -type f -print0 | sort -z | xargs -0 sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}
+          path: champ/
+          retention-days: 90
+          include-hidden-files: true
+          if-no-files-found: error
