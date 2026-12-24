@@ -1,0 +1,222 @@
+masque : 2097152 sites, dimension 8388608, N=128
+contrainte 0 : ||H y|| = 3.909e-09 , y.Hy = 3.273e-13
+contrainte 1 : ||H y|| = 3.908e-09 , y.Hy = 3.035e-13
+contrainte 2 : ||H y|| = 3.961e-09 , y.Hy = -3.721e-11
+contrainte 3 : ||H y|| = 3.915e-09 , y.Hy = -3.378e-12
+contrainte 4 : ||H y|| = 3.160e-07 , y.Hy = 2.915e-11
+contrainte 5 : ||H y|| = 6.355e-08 , y.Hy = -3.513e-11
+  matmat 6 colonnes, hvp cumules 12, t=163s
+  matmat 6 colonnes, hvp cumules 18, t=244s
+  matmat 6 colonnes, hvp cumules 24, t=326s
+  matmat 6 colonnes, hvp cumules 30, t=409s
+  matmat 6 colonnes, hvp cumules 36, t=491s
+  matmat 6 colonnes, hvp cumules 42, t=575s
+  matmat 6 colonnes, hvp cumules 48, t=657s
+  matmat 6 colonnes, hvp cumules 54, t=740s
+  matmat 6 colonnes, hvp cumules 60, t=822s
+  matmat 6 colonnes, hvp cumules 66, t=905s
+  matmat 6 colonnes, hvp cumules 72, t=988s
+  matmat 6 colonnes, hvp cumules 78, t=1070s
+  matmat 6 colonnes, hvp cumules 84, t=1153s
+  matmat 6 colonnes, hvp cumules 90, t=1236s
+  matmat 6 colonnes, hvp cumules 96, t=1318s
+  matmat 6 colonnes, hvp cumules 102, t=1401s
+  matmat 6 colonnes, hvp cumules 108, t=1483s
+  matmat 6 colonnes, hvp cumules 114, t=1566s
+  matmat 6 colonnes, hvp cumules 120, t=1649s
+  matmat 6 colonnes, hvp cumules 126, t=1731s
+  matmat 6 colonnes, hvp cumules 132, t=1814s
+  matmat 6 colonnes, hvp cumules 138, t=1897s
+  matmat 6 colonnes, hvp cumules 144, t=1980s
+  matmat 6 colonnes, hvp cumules 150, t=2062s
+  matmat 6 colonnes, hvp cumules 156, t=2145s
+  matmat 6 colonnes, hvp cumules 162, t=2228s
+  matmat 6 colonnes, hvp cumules 168, t=2312s
+  matmat 6 colonnes, hvp cumules 174, t=2394s
+  matmat 6 colonnes, hvp cumules 180, t=2477s
+  matmat 6 colonnes, hvp cumules 186, t=2560s
+  matmat 6 colonnes, hvp cumules 192, t=2642s
+  matmat 6 colonnes, hvp cumules 198, t=2724s
+  matmat 6 colonnes, hvp cumules 204, t=2806s
+  matmat 6 colonnes, hvp cumules 210, t=2889s
+  matmat 6 colonnes, hvp cumules 216, t=2971s
+  matmat 6 colonnes, hvp cumules 222, t=3054s
+  matmat 6 colonnes, hvp cumules 228, t=3137s
+  matmat 6 colonnes, hvp cumules 234, t=3220s
+  matmat 6 colonnes, hvp cumules 240, t=3302s
+  matmat 6 colonnes, hvp cumules 246, t=3385s
+  matmat 6 colonnes, hvp cumules 252, t=3467s
+  matmat 6 colonnes, hvp cumules 258, t=3549s
+  matmat 6 colonnes, hvp cumules 264, t=3631s
+  matmat 6 colonnes, hvp cumules 270, t=3714s
+  matmat 6 colonnes, hvp cumules 276, t=3796s
+  matmat 6 colonnes, hvp cumules 282, t=3879s
+  matmat 6 colonnes, hvp cumules 288, t=3961s
+  matmat 6 colonnes, hvp cumules 294, t=4044s
+  matmat 6 colonnes, hvp cumules 300, t=4126s
+  matmat 6 colonnes, hvp cumules 306, t=4208s
+  matmat 6 colonnes, hvp cumules 312, t=4290s
+  matmat 6 colonnes, hvp cumules 318, t=4372s
+  matmat 6 colonnes, hvp cumules 324, t=4454s
+  matmat 6 colonnes, hvp cumules 330, t=4536s
+  matmat 6 colonnes, hvp cumules 336, t=4618s
+  matmat 6 colonnes, hvp cumules 342, t=4700s
+  matmat 6 colonnes, hvp cumules 348, t=4781s
+  matmat 6 colonnes, hvp cumules 354, t=4863s
+  matmat 6 colonnes, hvp cumules 360, t=4945s
+  matmat 6 colonnes, hvp cumules 366, t=5027s
+  matmat 6 colonnes, hvp cumules 372, t=5109s
+  matmat 6 colonnes, hvp cumules 378, t=5190s
+  matmat 6 colonnes, hvp cumules 384, t=5273s
+  matmat 6 colonnes, hvp cumules 390, t=5355s
+  matmat 6 colonnes, hvp cumules 396, t=5438s
+  matmat 6 colonnes, hvp cumules 402, t=5520s
+  matmat 6 colonnes, hvp cumules 408, t=5602s
+  matmat 6 colonnes, hvp cumules 414, t=5684s
+  matmat 6 colonnes, hvp cumules 420, t=5766s
+  matmat 6 colonnes, hvp cumules 426, t=5847s
+  matmat 6 colonnes, hvp cumules 432, t=5930s
+  matmat 6 colonnes, hvp cumules 438, t=6012s
+  matmat 6 colonnes, hvp cumules 444, t=6094s
+  matmat 6 colonnes, hvp cumules 450, t=6175s
+  matmat 6 colonnes, hvp cumules 456, t=6256s
+  matmat 6 colonnes, hvp cumules 462, t=6338s
+  matmat 6 colonnes, hvp cumules 468, t=6419s
+  matmat 6 colonnes, hvp cumules 474, t=6501s
+  matmat 6 colonnes, hvp cumules 480, t=6582s
+  matmat 6 colonnes, hvp cumules 486, t=6665s
+  matmat 6 colonnes, hvp cumules 492, t=6747s
+  matmat 6 colonnes, hvp cumules 498, t=6829s
+  matmat 6 colonnes, hvp cumules 504, t=6911s
+  matmat 6 colonnes, hvp cumules 510, t=6993s
+  matmat 6 colonnes, hvp cumules 516, t=7075s
+  matmat 6 colonnes, hvp cumules 522, t=7156s
+  matmat 6 colonnes, hvp cumules 528, t=7238s
+  matmat 6 colonnes, hvp cumules 534, t=7320s
+  matmat 6 colonnes, hvp cumules 540, t=7402s
+  matmat 6 colonnes, hvp cumules 546, t=7484s
+  matmat 6 colonnes, hvp cumules 552, t=7566s
+  matmat 6 colonnes, hvp cumules 558, t=7648s
+  matmat 6 colonnes, hvp cumules 564, t=7731s
+  matmat 6 colonnes, hvp cumules 570, t=7813s
+  matmat 6 colonnes, hvp cumules 576, t=7895s
+  matmat 6 colonnes, hvp cumules 582, t=7978s
+  matmat 6 colonnes, hvp cumules 588, t=8061s
+  matmat 6 colonnes, hvp cumules 594, t=8143s
+  matmat 6 colonnes, hvp cumules 600, t=8225s
+  matmat 6 colonnes, hvp cumules 606, t=8307s
+  matmat 6 colonnes, hvp cumules 612, t=8389s
+  matmat 6 colonnes, hvp cumules 618, t=8471s
+  matmat 6 colonnes, hvp cumules 624, t=8552s
+  matmat 6 colonnes, hvp cumules 630, t=8635s
+  matmat 6 colonnes, hvp cumules 636, t=8717s
+  matmat 6 colonnes, hvp cumules 642, t=8799s
+  matmat 6 colonnes, hvp cumules 648, t=8882s
+  matmat 6 colonnes, hvp cumules 654, t=8965s
+  matmat 6 colonnes, hvp cumules 660, t=9047s
+  matmat 6 colonnes, hvp cumules 666, t=9129s
+  matmat 6 colonnes, hvp cumules 672, t=9211s
+  matmat 6 colonnes, hvp cumules 678, t=9292s
+  matmat 6 colonnes, hvp cumules 684, t=9374s
+  matmat 6 colonnes, hvp cumules 690, t=9456s
+  matmat 6 colonnes, hvp cumules 696, t=9538s
+  matmat 6 colonnes, hvp cumules 702, t=9620s
+  matmat 6 colonnes, hvp cumules 708, t=9701s
+  matmat 6 colonnes, hvp cumules 714, t=9784s
+  matmat 6 colonnes, hvp cumules 720, t=9866s
+  matmat 6 colonnes, hvp cumules 726, t=9947s
+  matmat 6 colonnes, hvp cumules 732, t=10029s
+  matmat 6 colonnes, hvp cumules 738, t=10110s
+  matmat 6 colonnes, hvp cumules 744, t=10192s
+  matmat 6 colonnes, hvp cumules 750, t=10274s
+  matmat 6 colonnes, hvp cumules 756, t=10355s
+  matmat 6 colonnes, hvp cumules 762, t=10437s
+  matmat 6 colonnes, hvp cumules 768, t=10518s
+  matmat 6 colonnes, hvp cumules 774, t=10600s
+  matmat 6 colonnes, hvp cumules 780, t=10681s
+  matmat 6 colonnes, hvp cumules 786, t=10763s
+  matmat 6 colonnes, hvp cumules 792, t=10845s
+  matmat 6 colonnes, hvp cumules 798, t=10927s
+  matmat 6 colonnes, hvp cumules 804, t=11009s
+  matmat 6 colonnes, hvp cumules 810, t=11091s
+  matmat 6 colonnes, hvp cumules 816, t=11172s
+  matmat 6 colonnes, hvp cumules 822, t=11254s
+  matmat 6 colonnes, hvp cumules 828, t=11335s
+  matmat 6 colonnes, hvp cumules 834, t=11417s
+  matmat 6 colonnes, hvp cumules 840, t=11499s
+  matmat 6 colonnes, hvp cumules 846, t=11581s
+  matmat 6 colonnes, hvp cumules 852, t=11663s
+  matmat 6 colonnes, hvp cumules 858, t=11744s
+  matmat 6 colonnes, hvp cumules 864, t=11827s
+  matmat 6 colonnes, hvp cumules 870, t=11909s
+  matmat 6 colonnes, hvp cumules 876, t=11991s
+  matmat 6 colonnes, hvp cumules 882, t=12073s
+  matmat 6 colonnes, hvp cumules 888, t=12155s
+  matmat 6 colonnes, hvp cumules 894, t=12237s
+  matmat 6 colonnes, hvp cumules 900, t=12319s
+  matmat 6 colonnes, hvp cumules 906, t=12401s
+  matmat 6 colonnes, hvp cumules 912, t=12484s
+  matmat 6 colonnes, hvp cumules 918, t=12566s
+  matmat 6 colonnes, hvp cumules 924, t=12649s
+  matmat 6 colonnes, hvp cumules 930, t=12731s
+  matmat 6 colonnes, hvp cumules 936, t=12813s
+  matmat 6 colonnes, hvp cumules 942, t=12895s
+  matmat 6 colonnes, hvp cumules 948, t=12978s
+  matmat 6 colonnes, hvp cumules 954, t=13060s
+  matmat 6 colonnes, hvp cumules 960, t=13142s
+  matmat 6 colonnes, hvp cumules 966, t=13224s
+  matmat 6 colonnes, hvp cumules 972, t=13306s
+  matmat 6 colonnes, hvp cumules 978, t=13388s
+  matmat 6 colonnes, hvp cumules 984, t=13470s
+  matmat 6 colonnes, hvp cumules 990, t=13551s
+  matmat 6 colonnes, hvp cumules 996, t=13633s
+  matmat 6 colonnes, hvp cumules 1002, t=13715s
+  matmat 6 colonnes, hvp cumules 1008, t=13797s
+  matmat 6 colonnes, hvp cumules 1014, t=13879s
+  matmat 6 colonnes, hvp cumules 1020, t=13961s
+  matmat 6 colonnes, hvp cumules 1026, t=14043s
+  matmat 6 colonnes, hvp cumules 1032, t=14125s
+  matmat 6 colonnes, hvp cumules 1038, t=14207s
+/home/runner/work/PEW-2/PEW-2/numerical_minimization/protect3d_Z/hessien_lobpcg.py:146: UserWarning: Exited at iteration 170 with accuracies 
+[1.19521886e-09 1.73699637e-07 2.09096789e-06 5.34832135e-06
+ 2.07359962e-06 3.36618650e-04]
+not reaching the requested tolerance 1e-30.
+Use iteration 171 instead with accuracy 
+5.7717738982703985e-05.
+
+  lam, Xc, lh, rh = lobpcg(Aop, X, Y=Y, M=Mop, largest=False, maxiter=a.maxit, tol=1e-30, retLambdaHistory=True, retResidualNormsHistory=True)
+  matmat 6 colonnes, hvp cumules 1044, t=14285s
+/home/runner/work/PEW-2/PEW-2/numerical_minimization/protect3d_Z/hessien_lobpcg.py:146: UserWarning: Exited postprocessing with accuracies 
+[4.97229849e-09 1.73783228e-07 2.09094601e-06 5.34831149e-06
+ 2.07360882e-06 3.36618659e-04]
+not reaching the requested tolerance 1e-30.
+  lam, Xc, lh, rh = lobpcg(Aop, X, Y=Y, M=Mop, largest=False, maxiter=a.maxit, tol=1e-30, retLambdaHistory=True, retResidualNormsHistory=True)
+max |Y^T x| = 9.777e-16
+controle eps/3 : lambda=3.529685e-06  x^T H x (eps/3)=3.529685e-06
+controle eps/3 : lambda=4.542648e-04  x^T H x (eps/3)=4.542648e-04
+controle eps/3 : lambda=7.340773e-04  x^T H x (eps/3)=7.340773e-04
+controle eps/3 : lambda=9.159690e-04  x^T H x (eps/3)=9.159690e-04
+controle eps/3 : lambda=9.695118e-04  x^T H x (eps/3)=9.695118e-04
+it 0  lambda : 0.42240 0.42289 0.42447 0.42601 0.42984 0.43055  residu moyen 4.19e-01
+it 10  lambda : 0.00254 0.00276 0.00318 0.00334 0.00349 0.00426  residu moyen 5.31e-02
+it 20  lambda : 0.00096 0.00144 0.00209 0.00233 0.00249 0.00255  residu moyen 3.46e-02
+it 30  lambda : 0.00010 0.00089 0.00118 0.00150 0.00231 0.00237  residu moyen 2.64e-02
+it 40  lambda : 0.00001 0.00067 0.00086 0.00111 0.00201 0.00221  residu moyen 1.72e-02
+it 50  lambda : 0.00001 0.00050 0.00082 0.00100 0.00165 0.00207  residu moyen 1.39e-02
+it 60  lambda : 0.00000 0.00046 0.00079 0.00097 0.00109 0.00178  residu moyen 1.02e-02
+it 70  lambda : 0.00000 0.00046 0.00075 0.00094 0.00097 0.00171  residu moyen 5.20e-03
+it 80  lambda : 0.00000 0.00045 0.00074 0.00092 0.00097 0.00169  residu moyen 2.35e-03
+it 90  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00168  residu moyen 1.33e-03
+it 100  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00167  residu moyen 7.15e-04
+it 110  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00167  residu moyen 4.10e-04
+it 120  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00167  residu moyen 3.33e-04
+it 130  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00167  residu moyen 2.36e-04
+it 140  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00167  residu moyen 1.57e-04
+it 150  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00166  residu moyen 1.27e-04
+it 160  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00166  residu moyen 8.94e-05
+it 170  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00166  residu moyen 6.03e-05
+it 172  lambda : 0.00000 0.00045 0.00073 0.00092 0.00097 0.00166  residu moyen 5.77e-05
+/home/runner/work/PEW-2/PEW-2/numerical_minimization/protect3d_Z/hessien_lobpcg.py:170: ResourceWarning: unclosed file <_io.TextIOWrapper name='lob_c2.json' mode='w' encoding='UTF-8'>
+  json.dump(res, open(a.out, "w"), indent=1)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+fin : 1049 produits Hessien-vecteur, t=14349s, lambda finaux : [3.5296847784109367e-06, 0.0004542648395466249, 0.0007340772555883118, 0.0009159689718702934, 0.0009695117944821453, 0.0016646195754656096]
