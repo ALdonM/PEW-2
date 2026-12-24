@@ -139,7 +139,7 @@ res = dict(champ=a.champ, dim=dim, k=a.k, shift=a.shift, dir=a.dir, iterations=[
 # UN SEUL appel lobpcg (l'audit a montre que des paquets de 10 iterations peuvent rendre le point de depart a chaque fois : scipy renvoie l'iteree de plus petit residu moyen).
 # Le budget de temps est donc fixe par --maxit (~6 produits H.v par iteration, ~13 s chacun a N=128).
 import warnings
-warnings.filterwarnings("ignore")
+warnings.simplefilter("always")   # part290 : les avertissements scipy (Cholesky, redemarrages) sont ecrits dans le journal
 Aop = LinearOperator((dim, dim), matvec=lambda v: hvp(v), matmat=mm, dtype=np.float64)
 Mop = None if a.noprec else LinearOperator((dim, dim), matvec=prec, matmat=pm, dtype=np.float64)
 try:
@@ -150,6 +150,14 @@ except Stop:
     print("ARRET a tmax sans resultat de valeurs propres (hvp %d)" % nh[0], flush=True)
     raise SystemExit(0)
 order = np.argsort(lam)
+if Y is not None:   # part290 : orthogonalite a Y des vecteurs finaux
+    res["max_YtX"] = float(np.abs(Y.T @ Xc).max()); print("max |Y^T x| = %.3e" % res["max_YtX"], flush=True)
+for j in order:   # part290 : controle eps/3 de x^T H x pour toute valeur < 1e-3
+    if lam[j] < 1e-3:
+        xj = Xc[:, j] / np.linalg.norm(Xc[:, j]); e1 = a.eps0
+        a.eps0 = e1 / 3.0; hx3 = hvp(xj); a.eps0 = e1
+        res.setdefault("controle_eps3", []).append(dict(lam=float(lam[j]), rq_eps3=float(xj @ hx3)))
+        print("controle eps/3 : lambda=%.6e  x^T H x (eps/3)=%.6e" % (lam[j], float(xj @ hx3)), flush=True)
 if a.savevec:
     np.save(a.savevec, Xc[:, order].astype(np.float32))
 for it in range(len(lh)):
